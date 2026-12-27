@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue'
-import {Gem,BookMarked,CircleHelp,Pencil,Save,Undo2,Redo2,Trash2,Plus,Diamond,Circle,X,Search,Download,Upload,Check,SquareStack,ShieldCheck,RotateCcw,BookOpen,FileInput,GripVertical,LayoutPanelLeft,ChevronDown,Layers3,ArrowUp,RefreshCcw} from 'lucide-vue-next'
+import {Gem,BookMarked,CircleHelp,Pencil,Save,Undo2,Redo2,Trash2,Plus,Search,Download,Upload,Check,SquareStack,ShieldCheck,RotateCcw,BookOpen,FileInput,GripVertical,LayoutPanelLeft,ChevronDown,Layers3,ArrowLeft,RefreshCcw} from 'lucide-vue-next'
 import {slots,parts,label,clone,blank,example,adapt,validate,calculate,capacity,sign,type Fit,type Slot,type Charm,type Gender} from './engine'
 import {db,charmKey,charmText,gear,key,match,readLibrary,treeIndex,type Library} from './data'
 import Landscape from './Landscape.vue'
@@ -9,22 +9,49 @@ import Picker from './Picker.vue'
 import CharmEditor from './CharmEditor.vue'
 import CharmImport from './CharmImport.vue'
 import Overview from './Overview.vue'
+import Sockets from './Sockets.vue'
 import {useColumns} from './columns'
 const {grid,bounds,drag,dragging,nudge,resetWidth}=useColumns()
 const mobile=ref(false),narrow=ref(false),mobileOpen=ref(false)
-const currentArea=ref('board')
 const sections=['board','charms','sets','help']
-function resize(){
+const pageNames=['配装台','护石库','我的配装','规则说明']
+function route(){
+ const page=location.hash.slice(2)
+ return sections.includes(page)?page:'board'
+}
+const currentArea=ref(route())
+const resize=()=>{
  mobile.value=window.innerWidth<760
  narrow.value=window.innerWidth<1080
 }
-function track(){
- const matches=sections.filter(id=>(document.getElementById(id)?.getBoundingClientRect().top??Infinity)<130)
- const end=window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2
- currentArea.value=end?'help':matches.at(-1)??'board'
+function updatePage(){
+ const id=route()
+ if(id!==currentArea.value){
+  cancel()
+  preview.value=null
+  currentArea.value=id
+ }
+ document.title=pageNames[sections.indexOf(id)]+' · 猎装工坊 MHGU'
+ nextTick(()=>window.scrollTo({top:0,behavior:'instant'}))
 }
-onMounted(()=>{resize();track();window.addEventListener('resize',resize);window.addEventListener('scroll',track,{passive:true})})
-onUnmounted(()=>{window.removeEventListener('resize',resize);window.removeEventListener('scroll',track)})
+function go(page:string){
+ if(location.hash!=='#/'+page)location.hash='/'+page
+ updatePage()
+}
+function routeChanged(){
+ if(currentArea.value!==route())updatePage()
+}
+onMounted(()=>{
+ resize()
+ window.history.scrollRestoration='manual'
+ updatePage()
+ window.addEventListener('hashchange',routeChanged)
+ window.addEventListener('resize',resize)
+})
+onUnmounted(()=>{
+ window.removeEventListener('hashchange',routeChanged)
+ window.removeEventListener('resize',resize)
+})
 function scroll(id:string){
  nextTick(()=>document.getElementById(id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'}))
 }
@@ -55,20 +82,22 @@ const past=ref<Fit[]>([])
 
 const redo=ref<Fit[]>([])
 const slot=ref<Slot>('weapon'),gem=ref<number>()
-const findSkill=ref(''),focusId=ref(0),extra=ref(''),renaming=ref(false)
+const findSkill=ref(''),focusId=ref(0),renaming=ref(false)
 const preview=ref<Fit|null>(null)
 const forecast=computed(()=>preview.value?calculate(db,preview.value):undefined)
 const target=computed(()=>gem.value===undefined?undefined:Math.min(gem.value,f.value.jewels[slot.value].length))
 const changeInfo=ref('')
-function pick(s:Slot,index?:number,filter?:string){
- if(mobile.value&&mobileOpen.value&&s===slot.value&&index===target.value&&!filter){mobileOpen.value=false;return}
+const socket=ref(-1)
+function pick(s:Slot,index?:number,filter?:string,cell=-1){
+ if(mobile.value&&mobileOpen.value&&s===slot.value&&cell===socket.value&&index===target.value&&!filter){mobileOpen.value=false;return}
  cancel();preview.value=null;changeInfo.value=''
- slot.value=s;gem.value=index;mobileOpen.value=true
+ slot.value=s;gem.value=index;socket.value=cell;mobileOpen.value=true
  if(filter!==undefined){findSkill.value=filter;focusId.value++}
  if(mobile.value)scroll('row-'+s)
  else if(grid.value&&grid.value.getBoundingClientRect().top<-90)scroll('desk')
 }
 function idle(){
+ socket.value=-1
  const first=slots.find(s=>result.value.free[s]>0)
  slot.value=first??'weapon'
  gem.value=first?f.value.jewels[first].length:undefined
@@ -100,13 +129,13 @@ function history(forward:boolean){
  const prev=(forward?redo:past).value.pop()
  if(prev){
   cancel();(forward?past:redo).value.push(clone(f.value))
-  lib.value.draft=prev;preview.value=null;changeInfo.value=''
+  lib.value.draft=prev;socket.value=-1;preview.value=null;changeInfo.value=''
   gem.value=target.value
   if(gem.value!==undefined&&!capacity(db,prev,slot.value))gem.value=undefined
  }
 }
 function replace(next:Fit,back=false){
- change(clone(next),()=>{idle();if(back)scroll('board')})
+ change(clone(next),()=>{idle();if(back)go('board')})
 }
 const examples=[0,1,2,3].map(i=>example(db,i))
 const captions=['秘术 +2 与护石系统倍加','胴部珠子正负点一起复制','Lv.6 解锁红兜，Lv.14 追加真·红兜','Lv.1 解锁青电主，Lv.4 追加真·青电主']
@@ -116,21 +145,23 @@ function useExample(e:Event){
  el.value=''
 }
 function apply(next:Fit,fromJewel:boolean){
- const s=slot.value,adding=target.value===f.value.jewels[s].length
+ if(fromJewel&&next.jewels[slot.value].length<f.value.jewels[slot.value].length&&target.value!==undefined){
+   remove(slot.value,target.value)
+   return
+ }
+ const s=slot.value
  change(next,()=>{
-   if(fromJewel&&adding){
+   if(fromJewel){
      gem.value=next.jewels[s].length
+     nextTick(()=>{socket.value=-1})
    }
    if(!fromJewel&&mobile.value)mobileOpen.value=false
  })
 }
 function remove(s:Slot,index:number){
  const x=clone(f.value);x.jewels[s].splice(index,1)
- const current=target.value
  change(x,()=>{
-  if(slot.value===s&&current!==undefined){
-    gem.value=current===index?x.jewels[s].length:current>index?current-1:current
-  }
+  slot.value=s;socket.value=-1;gem.value=x.jewels[s].length
  })
 }
 function findJewels(t:number){
@@ -195,9 +226,12 @@ function save(){
  else write()
 }
 const importOpen=ref(false),editId=ref(-1),editing=ref<Charm|null>(null),revision=ref(0)
-function edit(c:Charm|null=null,i=-1,go=true){
+function edit(c:Charm|null=null,i=-1,open=true){
  cancel();issue.value="";editing.value=c?clone(c):null;editId.value=i;revision.value++
- if(go)scroll('editor')
+ if(open){
+  go('charms')
+  if(mobile.value)scroll('editor')
+ }
 }
 const issue=ref('')
 function saveCharm(c:Charm,equip:boolean,store:boolean){
@@ -209,7 +243,7 @@ function saveCharm(c:Charm,equip:boolean,store:boolean){
   if(store&&id>=0)lib.value.charms[id]=clone(c)
   else if(store&&same<0)lib.value.charms.unshift(clone(c))
   if(store){edit(null,-1,false);query.value=''}
-  if(equip){slot.value='charm';gem.value=undefined;mobileOpen.value=false;scroll('board')}
+  if(equip){slot.value='charm';gem.value=undefined;mobileOpen.value=false;go('board')}
   toast(equip?'已装备护石':'护石已保存')
  }
  if(equip)change({...clone(f.value),charm:clone(c)},finish)
@@ -242,7 +276,7 @@ async function restore(e:Event){
   const data=readLibrary(await file.text())
   ask('将用备份中的 '+data.charms.length+' 颗护石、'+data.sets.length+' 套配装和草稿覆盖当前数据。',()=>{
    blocked=false;past.value=[];redo.value=[];lib.value=data;query.value='';setQuery.value=''
-   importOpen.value=false;edit(null,-1,false);idle();scroll('board');toast('已恢复备份')
+   importOpen.value=false;edit(null,-1,false);idle();toast('已恢复备份')
   })
  }catch(err){toast('无法恢复，未改变当前数据。'+(err instanceof Error?err.message:''))}
 }
@@ -255,8 +289,8 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
  <div class="wrap flex">
   <div class="brand"><Badge part="crest"/>猎装工坊<span>MHGU</span></div>
   <nav>
-   <button v-for="(section,i) in sections" :key="section" :class="{active:section===currentArea}" @click="scroll(section)">
-    <component :is="[LayoutPanelLeft,Gem,BookMarked,CircleHelp][i]"/>{{['配装台','护石库','我的配装','规则说明'][i]}}
+   <button v-for="(section,i) in sections" :key="section" :class="{active:section===currentArea}" :aria-current="section===currentArea?'page':undefined" @click="go(section)">
+    <component :is="[LayoutPanelLeft,Gem,BookMarked,CircleHelp][i]"/>{{pageNames[i]}}
    </button>
   </nav>
   <div class="utilities"><button @click="backup" aria-label="导出备份" title="导出备份"><Download/><span>导出备份</span></button>
@@ -268,8 +302,9 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
  <button @click="scroll('totals')"><Layers3/>已发动 {{Object.keys(result.active).length}} 项 · 余 {{result.left}} 孔</button>
  <span v-if="changeInfo">{{changeInfo}}</span><button class="push" @click="history(false)" :disabled="!past.length"><Undo2/>撤销</button>
 </div>
-<main class="wrap" @keydown.esc="cancel">
+<main class="wrap" :class="'page-'+currentArea" :data-page="currentArea" @keydown.esc="cancel">
  <div class="warning" v-if="warning">{{warning}} <button class="outline" @click="backup">导出备份</button></div>
+ <template v-if="currentArea==='board'">
  <section id="board" class="project">
   <Landscape/>
   <div class="flex titlebox">
@@ -288,12 +323,13 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
  <div class="workbench" id="desk" ref="grid" :class="{dragging}">
  <section class="panel equipment">
   <header class="flex">
-   <h2><ShieldCheck/>当前装备</h2>
+   <h2><ShieldCheck/>装备与珠孔</h2>
    <div class="flex gap">
     <div class="tabs"><button v-for="gender in (['男','女'] as const)" :class="{on:f.sex===gender}" @click="sex(gender)">{{gender}}猎人</button></div>
     <button class="link" @click="replace(blank())" title="清空装备，可撤销"><RotateCcw/>清空</button>
    </div>
   </header>
+  <div class="gearlegend"><span>点装备更换</span><span>等级</span><span>点 ＋ 装珠 · 点珠子替换</span></div>
   <template v-for="s in slots" :key="s">
    <div class="equiprow" :id="'row-'+s" :class="{selected:slot===s&&(!mobile||mobileOpen),jewelmode:target!==undefined}">
     <button class="equip" :class="{vacant:!get(s)}" @click="pick(s)" :aria-label="label[s]+' '+name(s)" :title="name(s)+' · '+info(s)">
@@ -307,16 +343,10 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
      <option v-for="i in max(s)" :value="i">Lv.{{i}}</option>
     </select>
     <button v-if="s==='charm'&&f.charm" class="link quick" @click="edit(f.charm)"><Pencil/>编辑</button>
-    <div class="jewels">
-     <span class="chip" v-for="(id,j) in f.jewels[s]" :key="j" :class="{chosen:slot===s&&target===j&&(!mobile||mobileOpen)}">
-      <button @click="pick(s,j)" :title="'替换'+db.jewels[id].name"><Diamond/>{{db.jewels[id].name}}</button>
-      <button :aria-label="'卸下'+db.jewels[id].name" @click="remove(s,j)"><X/></button>
-     </span>
-     <button v-if="result.free[s]" class="install" :class="{chosen:slot===s&&target===f.jewels[s].length&&(!mobile||mobileOpen)}" @click="pick(s,f.jewels[s].length)" :aria-label="label[s]+'装珠'">
-      <Circle v-for="i in result.free[s]"/><Plus/>装珠
-     </button>
-     <small v-else-if="!capacity(db,f,s)">{{get(s)?'无孔位':'—'}}</small>
-    </div>
+    <Sockets :part="s" :ids="f.jewels[s]" :capacity="capacity(db,f,s)" :equipped="!!get(s)"
+     :active="slot===s&&(!mobile||mobileOpen)?target:undefined" :cell="socket"
+     :preview="slot===s&&target!==undefined?preview?.jewels[s]:undefined"
+     @select="(index,cell)=>pick(s,index,undefined,cell)" @remove="remove(s,$event)"/>
    </div>
    <div :id="'after-'+s" class="insert"></div>
   </template>
@@ -330,7 +360,7 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
  <div v-for="i in [1,2]" role="separator" :aria-label="i===1?'调整装备栏宽度':'调整技能栏宽度'" aria-orientation="vertical" :aria-valuenow="bounds[i-1]" tabindex="0" :class="'grip grip'+i" title="左右拖动调宽 · 双击复位" @pointerdown="drag($event,i)" @keydown.left.prevent="nudge(i,-16)" @keydown.right.prevent="nudge(i,16)" @keydown.home.prevent="resetWidth" @dblclick="resetWidth"><GripVertical/></div>
  <div id="catalog" style="display:contents"></div>
  <Teleport defer :to="mobile?'#after-'+slot:'#catalog'">
-  <Picker v-show="!mobile||mobileOpen" :fit="f" :charms="lib.charms" :slot="slot" :gem="target" :free="result.free[slot]" :filter="findSkill" :focus-id="focusId" @apply="apply" @preview="preview=$event" @edit="edit($event)" @close="mobileOpen=false;preview=null" @library="scroll('charms')"/>
+  <Picker v-show="!mobile||mobileOpen" :fit="f" :charms="lib.charms" :slot="slot" :gem="target" :free="result.free[slot]" :filter="findSkill" :focus-id="focusId" @apply="apply" @preview="preview=$event" @edit="edit($event)" @close="mobileOpen=false;preview=null" @library="go('charms')"/>
  </Teleport>
  <Overview :r="result" :fit="f" :forecast="forecast" @filter="findJewels"/>
  </div>
@@ -338,14 +368,23 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
   <span><GripVertical/>拖动分隔线调整栏宽，双击复位</span>
   <button class="link" @click="resetWidth"><RefreshCcw/>恢复默认布局</button>
  </div>
+ </template>
+ <section v-else-if="currentArea==='charms'" class="pagebody">
  <div id="charms" class="sectionline flex">
   <h2><Gem/>护石库 <small>{{lib.charms.length}} 颗</small></h2>
   <div class="flex gap"><button class="link" @click="toggleImport"><FileInput/>{{importOpen?'收起导入':'批量导入'}}</button>
   <button class="primary" @click="edit()"><Plus/>添加护石</button></div>
  </div>
  <CharmImport v-if="importOpen" :charms="lib.charms" @merge="merge" @close="importOpen=false"/>
+ <div class="worn flex" v-if="f.charm">
+   <span class="plate charm"><Badge part="charm"/></span>
+   <div class="detail"><small>当前穿戴 · {{db.charms[f.charm.grade].name}} · {{f.charm.slots}} 孔</small><b>{{charmText(f.charm)}}</b></div>
+   <button class="outline" @click="edit(f.charm)"><Pencil/>编辑当前护石</button>
+   <button class="link" @click="go('board')"><ArrowLeft/>返回配装台</button>
+ </div>
  <div class="charmgrid">
   <section class="panel inventory">
+   <header class="flex"><h2>已收藏</h2><small>{{inventory.length}} / {{lib.charms.length}}</small></header>
    <div class="tools flex gap">
     <label class="search"><Search/><input type="search" v-model="query" placeholder="按护石名称或技能筛选"></label>
    </div>
@@ -360,11 +399,13 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
     <span v-if="!query">手动录入或批量导入，也可以保存当前穿戴的护石。</span>
     <button class="outline" v-if="f.charm&&!query" @click="saveCharm(f.charm,false,true)" :disabled="editId>=0">收藏当前护石</button>
    </div>
-   <p v-if="issue" class="danger issue">{{issue}}</p>
+
   </section>
   <CharmEditor :key="revision" :charm="editing" :editing="editId>=0" :issue="issue" @save="saveCharm" @close="edit(null,-1,false)"/>
  </div>
- <div class="sectionline flex" id="sets"><h2><BookMarked/>我的配装 <small>{{lib.sets.length}} 套</small></h2><button class="link" @click="scroll('board')"><ArrowUp/>返回配装台</button></div>
+ </section>
+ <section v-else-if="currentArea==='sets'" class="pagebody">
+ <div class="sectionline flex" id="sets"><h2><BookMarked/>我的配装 <small>{{lib.sets.length}} 套</small></h2><button class="link" @click="go('board')"><ArrowLeft/>返回配装台</button></div>
  <section class="panel library">
   <div class="tools flex gap">
    <label class="search"><Search/><input type="search" v-model="setQuery" placeholder="搜索配装、武器种类或发动技能"></label>
@@ -376,21 +417,24 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
    <button class="outline" @click="replace(item,true)">载入</button>
   </article>
   <p class="empty" v-if="!saved.length">{{setQuery?'没有匹配的配装':'还未保存配装。保存后可随时载入装备、珠子和护石。'}}</p>
-  <div class="demogrid">
+  <h3 class="examplesTitle">示例配装</h3><div class="demogrid">
    <button class="choose demo" v-for="(x,i) in examples" @click="replace(x,true)"><Badge :part="(['head','chest','arms','legs'] as const)[i]"/><span class="detail"><b>{{x.name}}</b><small class="sub">{{captions[i]}}</small></span></button>
   </div>
   <footer><small>备份包含全部护石、配装和当前草稿。更换浏览器或移动文件前请先导出。</small></footer>
  </section>
- <div class="sectionline flex" id="help"><h2><CircleHelp/>规则说明</h2><button class="link" @click="scroll('board')"><ArrowUp/>返回配装台</button></div>
+ </section>
+ <section v-else class="pagebody">
+ <div class="sectionline flex" id="help"><h2><CircleHelp/>规则说明</h2><button class="link" @click="go('board')"><ArrowLeft/>返回配装台</button></div>
  <section class="panel rules">
-<article><b>穿戴与珠孔</b><p>点击部位更换装备。武器决定剑士或射手，头部按单件限制处理。新装备默认满级，可逐件降级。装饰珠只能占用同一部位连续可用的孔，更换后仍能容纳的珠子会保留。</p></article>
+<article><b>穿戴与珠孔</b><p>点击部位更换装备。武器决定剑士或射手，头部按单件限制处理。新装备默认满级，可逐件降级。点带加号的空孔，再点候选珠子即可装入。多孔珠的格子会相连。点已装珠子可以替换或卸下，珠孔仅限同一部位使用。</p></article>
 <article><b>技能点数</b><p>正负点相加，达到门槛才发动，同系取达到的最高档。负点也可能发动负面技能。展开技能系可查每项来源和全部门槛。进度条仅表示当前档或首档进度。</p></article>
 <article><b>螳螂套</b><p>秘术达到 10 点，给非零合计各加 2，包括负点和护石强化。护石强化 8 → 10 后，护石原生点及护石上的珠子再算一份。加 2 本身不会翻倍。抵消为零按倍加前合计判断。</p></article>
 <article><b>胴系统倍加</b><p>每件胴倍多算一份胴部的技能点和珠子，包含负点。不复制防御、耐性与孔位。</p></article>
 <article><b>二名与复合技能</b><p>按单件强化等级解锁技能点。旧二名 Lv.6、Lv.14，新二名 Lv.1、Lv.4 分别解锁普通与真系列。两个技能系分别凑点。实际效果会展开包含的技能，重复效果不叠加，不增加原始点数。</p></article>
 <article><b>数据边界</b><p>基础面板只合计装备本身，不推算战斗伤害与条件增益。效果列表展示已发动和复合包含的技能，不按武器过滤。护石库可导出本机全量备份，不校验整颗护石的随机生成条件。数据来自 M01 社区资料库。</p></article>
  </section>
- <div class="bottom"><Badge part="crest"/>MHGU　·　猎装工坊　/　v0.2.1</div>
+ </section>
+ <div class="bottom"><Badge part="crest"/>MHGU　·　猎装工坊　/　v0.2.2</div>
 </main>
 <div class="toast" role="status" v-if="note">{{note}}</div>
 </template>

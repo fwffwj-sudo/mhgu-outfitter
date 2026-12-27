@@ -1,4 +1,4 @@
-import {ref,onMounted,onUnmounted} from 'vue'
+import {ref,watch,onUnmounted} from 'vue'
 
 const key='mhgu-workshop.widths.v1'
 const standard=[37,31]
@@ -10,7 +10,7 @@ export function useColumns(){
  const clamp=(x:number,min:number,max:number)=>Math.max(min,Math.min(x,max))
  function arrange(which=0){
   const el=grid.value
-  if(!el||innerWidth<1080)return
+  if(!el||!el.clientWidth||innerWidth<1080)return
   const w=el.clientWidth-32
   const eqMin=Math.max(338,w*.26),statMin=Math.max(294,w*.22),midMin=Math.max(286,w*.23)
   let left=clamp(w*wanted[0]/100,eqMin,w-statMin-midMin)
@@ -51,7 +51,10 @@ export function useColumns(){
   handle.addEventListener('pointermove',move)
   handle.addEventListener('lostpointercapture',release)
  }
- onMounted(()=>{
+ watch(grid,el=>{
+  stop()
+  observer?.disconnect()
+  if(!el)return
   try{
    const saved=JSON.parse(localStorage.getItem(key)??'null')
    if(Array.isArray(saved)&&saved.length===2&&saved.every(Number.isFinite))wanted=saved
@@ -63,9 +66,9 @@ export function useColumns(){
     else (entry.target as HTMLElement).style.setProperty('--height',Math.ceil(entry.target.getBoundingClientRect().height)+'px')
    }
   })
-  observer.observe(grid.value!)
-  grid.value!.querySelectorAll('.equipment,.overview,.picker').forEach(el=>observer!.observe(el))
- })
+  observer.observe(el)
+  el.querySelectorAll('.equipment,.overview,.picker').forEach(el=>observer!.observe(el))
+ },{flush:"post"})
  onUnmounted(()=>{stop();observer?.disconnect()})
  return {grid,bounds,drag,dragging,nudge,resetWidth}
 }

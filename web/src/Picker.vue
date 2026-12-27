@@ -4,6 +4,7 @@ import {Search,Trash2,Plus,ChevronsDown,ChevronsUp,X,Check,Gem,ChevronRight} fro
 import {label,possible,wholeSet,fillSet,clone,sign,adapt,type Fit,type Slot,type Charm} from './engine'
 import {db,match,charmText,charmKey,treeIndex} from './data'
 import Badge from './Badge.vue'
+import Stone from './Stone.vue'
 const props=defineProps<{fit:Fit;slot:Slot;charms:Charm[];gem?:number;free:number;filter:string;focusId:number}>()
 const emit=defineEmits<{apply:[Fit,boolean];close:[];edit:[Charm|null];preview:[Fit|null];library:[]}>()
 const mode=computed(()=>props.gem!==undefined?'jewel':props.slot==='weapon'?'weapon':props.slot==='charm'?'charm':'armor')
@@ -13,7 +14,7 @@ const equipped=computed(()=>{
  return gem!==undefined?fit.jewels[s][gem]:s==='charm'?fit.charm:s==='weapon'?fit.weapon:fit.armor[s]
 })
 const available=computed(()=>props.free+(isGem.value&&equipped.value?db.jewels[equipped.value as number].slots:0))
-const title=computed(()=>isGem.value?'装饰珠':props.slot==='charm'?'选择护石':props.slot==='weapon'?'选择武器':label[props.slot]+'防具')
+const title=computed(()=>isGem.value?(equipped.value?'替换装饰珠':'安装装饰珠'):props.slot==='charm'?'选择护石':props.slot==='weapon'?'选择武器':label[props.slot]+'防具')
 const dest=computed(()=>{
  if(!isGem.value)return props.slot==='charm'?'来自护石库':props.slot==='weapon'?db.types[type.value].style:db.types[props.fit.type].style+' · '+props.fit.sex+'猎人'
  const j=equipped.value?db.jewels[equipped.value as number]:null
@@ -25,11 +26,6 @@ const pool=ref<HTMLDivElement>()
 const priority=[2765,2773,2762,2667,2700,2702,2763,2774,2766,2764,2668,2669]
 const rank=(id:number)=>priority.includes(id)?priority.indexOf(id):priority.length
 const gems=Object.values(db.jewels).sort((a,b)=>rank(a.id)-rank(b.id))
-const colors=['#228873','#a36047','#6867a2','#a6752d','#4886a3']
-function tint(id:number){
- const t=db.jewels[id].skills[0][0]
- return colors[({71:0,75:2,70:3,18:1,35:4,36:0} as Record<number,number>)[t]??t%5]
-}
 interface Row{id:number;name:string;note:string;slots:number;search:string;equipped:boolean;rare?:number;full?:boolean;lv?:number}
 const all=computed<Row[]>(()=>{
  const current=props.fit,s=props.slot
@@ -56,13 +52,13 @@ const all=computed<Row[]>(()=>{
  }))
 })
 
-const rows=computed(()=>all.value.filter(r=>r.slots>=min.value&&(!rare.value||rare.value===r.rare)&&match(r.search,q.value)))
+const rows=computed(()=>all.value.filter(r=>(isGem.value?(!min.value||r.slots===min.value):r.slots>=min.value)&&(!rare.value||rare.value===r.rare)&&match(r.search,q.value)))
 function backToStart(){
  if(pool.value&&pool.value.getBoundingClientRect().top<0)pool.value.scrollIntoView({block:'start'})
 }
 watch(()=>props.focusId,()=>{q.value=props.filter;min.value=0;rare.value=0;backToStart()},{flush:'post'})
 watch(()=>props.fit.type,v=>{type.value=v})
-watch(mode,()=>{q.value='';min.value=0;rare.value=0;type.value=props.fit.type})
+watch(mode,()=>{q.value='';min.value=0;rare.value=0;type.value=props.fit.type;long.value=false})
 watch([q,min,rare,type,()=>props.slot,mode],()=>{limit.value=8;emit('preview',null);backToStart()})
 watch(available,n=>{if(isGem.value&&min.value>n)min.value=0})
 function toggleLong(){if(long.value)backToStart();long.value=!long.value;limit.value=8}
@@ -103,7 +99,7 @@ function peek(r:Row,full=false){
  <div class="pin" ref="head">
   <header class="flex">
    <h2><Gem v-if="isGem"/><Badge v-else :part="slot"/>{{title}}</h2>
-   <span class="dest">{{dest}}</span>
+   <span class="dest" aria-live="polite">{{dest}}</span>
    <button class="icon collapse" @click="emit('close')" aria-label="收起候选"><X/></button>
   </header>
   <div class="tools">
@@ -112,7 +108,8 @@ function peek(r:Row,full=false){
     <select v-if="mode==='weapon'" aria-label="武器种类" v-model="type"><option v-for="t in db.types" :key="t.id" :value="t.id">{{t.name}}</option></select>
    </div>
    <div class="flex filters">
-    <select v-model="min" aria-label="最少孔数"><option :value="0">全部孔数</option><option v-for="n in (isGem?available:3)" :value="n">至少 {{n}} 孔</option></select>
+    <div class="holeFilters" v-if="isGem" role="group" aria-label="装饰珠占孔数"><button v-for="k in [0,1,2,3]" :disabled="k>available" :class="{on:min===k}" :aria-pressed="min===k" @click="min=k">{{k?k+'孔':'全部'}}</button></div>
+    <select v-else v-model="min" aria-label="最少孔数"><option :value="0">全部孔数</option><option v-for="n in (isGem?available:3)" :value="n">至少 {{n}} 孔</option></select>
     <select v-if="mode==='weapon'||mode==='armor'" v-model="rare" aria-label="稀有度"><option :value="0">稀有度</option><option v-for="n in 11" :value="n">R{{n}}</option></select>
     <small class="push">{{rows.length}} 项</small>
     <button class="link" @click="toggleLong" :aria-pressed="long"><ChevronsUp v-if="long"/><ChevronsDown v-else/>{{long?'收起列表':'长列表'}}</button>
@@ -127,21 +124,14 @@ function peek(r:Row,full=false){
  </div>
  <div class="options" @mouseleave="emit('preview',null)">
   <div class="choice" v-for="r in rows.slice(0,long?rows.length:limit)" :key="r.id" :data-id="r.id" :class="{picked:r.equipped}" @mouseleave="emit('preview',null)">
-   <button class="choose" @click="choose(r)" @mouseenter="peek(r)" @focus="peek(r)" @blur="emit('preview',null)">
-    <svg v-if="isGem" viewBox="0 0 32 36" class="stone" :style="{color:tint(r.id)}" aria-hidden="true">
-     <path fill="currentColor" d="M16 1 29 10V25L16 35 3 25V10Z"/>
-     <path fill="#fff" opacity=".47" d="M16 2v7l-7 5-5-4Z"/>
-     <path fill="#fff" opacity=".27" d="m16 2 12 8-5 4-7-5ZM4 10l5 4v8l-5 3Z"/>
-     <path fill="#193833" opacity=".38" d="M16 34 4 25l5-3 7 5 7-5 5 3Z"/>
-     <path fill="none" stroke="#fffc" stroke-width=".9" d="M16 8.5 23 14v8l-7 5-7-5v-8Z"/>
-     <path fill="#fff" opacity=".92" d="m15 11 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z"/>
-    </svg>
+   <button class="choose" :aria-label="isGem?(equipped?'替换为':'装入')+r.name:undefined" @click="choose(r)" @mouseenter="peek(r)" @focus="peek(r)" @blur="emit('preview',null)">
+    <Stone v-if="isGem" :id="r.id"/>
     <Badge v-else :part="slot"/>
     <span class="detail"><b>{{r.name}}</b> <small v-if="r.lv">R{{r.rare}} · Lv.{{r.lv}}</small><small class="teal" v-if="r.equipped">　当前</small>
     <span v-if="isGem" class="sub pts"><span v-for="[id,n] in db.jewels[r.id].skills" :class="n<0?'danger':'teal'">{{db.trees[id].name}} {{sign(n)}}</span></span>
     <small v-else class="sub">{{r.note}}</small></span>
     <span class="size">{{r.slots}} 孔</span>
-    <template v-if="!r.full"><Check v-if="r.equipped"/><Plus v-else-if="isGem" class="addgem"/><ChevronRight v-else/></template>
+    <template v-if="!r.full"><Check v-if="r.equipped"/><span v-else-if="isGem" class="put">{{equipped?'替换':'装入'}}</span><ChevronRight v-else/></template>
    </button>
    <button class="outline" v-if="r.full" @click="choose(r,true)" @mouseenter="peek(r,true)" @focus="peek(r,true)" @blur="emit('preview',null)">穿整套</button>
   </div>
