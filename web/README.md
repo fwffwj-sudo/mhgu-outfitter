@@ -2,6 +2,8 @@
 
 [直接打开网页版](https://fwffwj-sudo.github.io/mhgu-outfitter/)，或在本地双击上一级目录的 [MHGU配装器.html](../MHGU配装器.html)。配装计算在本机完成，不需要启动开发服务器。在线页面和本地文件各自存储草稿，请通过备份迁移。
 
+顶部「下载 APP」打开独立的安卓介绍页，支持 [中文](https://fwffwj-sudo.github.io/mhgu-outfitter/download/)、[日本語](https://fwffwj-sudo.github.io/mhgu-outfitter/download/ja/) 和 [English](https://fwffwj-sudo.github.io/mhgu-outfitter/download/en/)。原来的配装页面保留在当前标签页。也可从「规则说明」直接下载 APK。网页配装器和本版 APK 的界面为简体中文。
+
 ## 五个独立页面
 
 离线入口仍为同一个 HTML 文件。导航切换独立地址，每次只加载当前页面的界面，支持浏览器前进、后退及刷新。以下链接打开对应的实测截图。
@@ -130,9 +132,11 @@ npm run build
 npm test
 npm run ui
 npm run mobile
+node tests/download.mjs
 npm run perf
 ```
 
 - export_data.py 只读 SQLite，生成 src/catalog.json。src/engine.ts 负责纯计算，src/App.vue 负责交互和本机存储。bundle.mjs 将 JS、样式和数据合并为上级目录的单文件 HTML。
+- `npm run build` 同时生成三个静态下载页。文案在 `download/copy.mjs`，样式和插图在 `../docs/download/`。更换 APK 时更新 `download/release.json` 和直链二维码 `../android/install.png`，再重新构建。只改下载页文案可运行 `npm run download`。发布后运行 `node tests/download.mjs --live` 检查线上入口和 APK 校验值。
 - src/AutoPage.vue 和 src/autoState.ts 管理搜索页与本次打开期间的条件。src/search.worker.ts 在独立线程中执行 src/search.ts，按目标技能、可用孔和技能倍数合并等价的后续搜索，按防御和余孔计数。计数与跳转序号使用 BigInt。只在翻页时生成当前页的实际装备和装珠方案。方案展示和导入前通过手动页的计算引擎复核。tests/search.mjs 包含穷举对照和搜索回归。
 - tests/crosscheck.py 根据 M01 的 SQL 和独立 Python 校验程序生成样例。tests/run.mjs 对照真实 TypeScript 引擎。tests/ui.mjs 使用本机 Edge 的独立临时配置，截图在 tests/screens。日常打开配装器无需开发依赖。

@@ -2,9 +2,11 @@
 
 **[下载安卓离线版 APK](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.1/MHGU-0.5.0-beta.1.apk)**　·　[安卓说明](android/README.md)　·　[手机和电脑网页版](https://fwffwj-sudo.github.io/mhgu-outfitter/)　·　[操作说明](web/README.md)　·　[性能报告](web/M04.md)　·　[第三方资料和署名](docs/THIRD_PARTY_NOTICES.txt)
 
-| 安卓离线版 · 0.5.0 Beta 1 | 浏览器版 · M04 |
+**安卓介绍和下载**　[中文](https://fwffwj-sudo.github.io/mhgu-outfitter/download/) · [日本語](https://fwffwj-sudo.github.io/mhgu-outfitter/download/ja/) · [English](https://fwffwj-sudo.github.io/mhgu-outfitter/download/en/)
+
+| 安卓下载页 · 中文 / 日本語 / English | 浏览器版 · M04 |
 |:---:|:---:|
-| <a href="https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.1/MHGU-0.5.0-beta.1.apk"><img src="android/install.png" width="180" alt="扫码下载 APK"></a> | <a href="https://fwffwj-sudo.github.io/mhgu-outfitter/"><img src="docs/qr.png" width="180" alt="扫码打开网页"></a> |
+| <a href="https://fwffwj-sudo.github.io/mhgu-outfitter/download/"><img src="docs/download-qr.png" width="180" alt="扫码打开安卓介绍和下载页"></a> | <a href="https://fwffwj-sudo.github.io/mhgu-outfitter/"><img src="docs/qr.png" width="180" alt="扫码打开网页"></a> |
 
 安卓版支持首次启动离线使用，需 Android 8.0 或以上和较新的系统 WebView。[GitHub 测试发布页](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/tag/v0.5.0-beta.1) 提供安装包和 SHA-256 校验文件。电脑也可下载 [MHGU配装器.html](MHGU配装器.html)，用能运行本地页面脚本的浏览器打开。
 

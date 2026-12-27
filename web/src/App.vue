@@ -13,7 +13,10 @@ import Overview from './Overview.vue'
 import Sockets from './Sockets.vue'
 import {useColumns} from './columns'
 import {attachAndroid,saveAndroid} from './android'
+import {Smartphone} from 'lucide-vue-next'
+import release from '../download/release.json'
 const android=import.meta.env.MODE==='android'
+const downloadPage=(import.meta.env.DEV||location.protocol==='file:'?release.site:'./')+'download/'
 let detachAndroid:(()=>void)|undefined
 const {grid,bounds,drag,dragging,nudge,resetWidth}=useColumns()
 const mobile=ref(innerWidth<760),narrow=ref(innerWidth<1080),mobileOpen=ref(false)
@@ -335,7 +338,7 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i})).filter(({item}
 const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...row,r:summary(row.item)})))
 </script>
 <template>
-<header class="top">
+<header class="top" :class="{'web-top':!android}">
  <div class="wrap flex">
   <div class="brand"><Badge part="crest"/>猎装工坊<span>MHGU</span></div>
   <nav aria-label="功能页面">
@@ -343,7 +346,9 @@ const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...
     <component :is="[LayoutPanelLeft,ScanSearch,Gem,BookMarked,CircleHelp][i]"/>{{pageNames[i]}}
    </button>
   </nav>
-  <div class="utilities"><button @click="backup" aria-label="导出备份" title="导出备份"><Download/><span>导出备份</span></button>
+  <div class="utilities">
+  <a v-if="!android" class="get-app" :href="downloadPage" target="_blank" rel="noopener" title="安卓离线版介绍与下载"><Smartphone/>下载 APP</a>
+  <button @click="backup" aria-label="导出备份" title="导出备份"><Download/><span>导出备份</span></button>
   <label title="恢复备份" aria-label="恢复备份"><Upload/><span>恢复备份</span><input type="file" aria-label="恢复备份" accept=".json" hidden @change="restore"></label></div>
  </div>
 </header>
@@ -481,6 +486,9 @@ const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...
  <div class="sectionline flex" id="help"><h2><CircleHelp/>规则说明</h2><button class="link" @click="go('board')"><ArrowLeft/>返回配装台</button></div>
  <section class="panel rules">
  <article v-if="android"><b>安卓离线版</b><p>装备库和配装搜索都在本机运行。迁移存档时，先在原设备「导出备份」，再在这里「恢复备份」并选择 JSON 文件。恢复会覆盖当前存档，卸载前请先导出。</p></article>
+ <article v-else><b>安卓离线版</b><p>首次打开也能离线配装。先在网页「导出备份」，再到 App「恢复备份」即可迁移数据。恢复会覆盖目标存档。</p>
+  <div class="get-links"><a :href="release.apk"><Download/>直接下载 APK</a><a :href="downloadPage" target="_blank" rel="noopener">介绍与安装说明</a></div>
+ </article>
 <article><b>自动配装</b><p>按实际效果匹配目标，同技能系更高档也满足。沿用手动页的武器、等级与猎人性别。锁定防具保留当前等级，其余按满级，所有部位重新装珠。默认仅采用护石库中的记录。</p></article>
 <article><b>搜索范围</b><p>按防具和护石组合去重，每组保留余孔最多的一种插法。装饰珠可重复使用，不限制素材、珠子库存和任务进度。搜索不设套数与时限，可暂停后继续。防御力或余孔相同，按另一项从高到低排列。搜索完成前为阶段排名。</p></article>
 <article><b>穿戴与珠孔</b><p>点击部位更换装备。武器决定剑士或射手，头部按单件限制处理。新装备默认满级，可逐件降级。点带加号的空孔，再点候选珠子即可装入。多孔珠的格子会相连。点已装珠子可以替换或卸下，珠孔仅限同一部位使用。</p></article>
