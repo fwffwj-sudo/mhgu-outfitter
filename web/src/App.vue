@@ -429,7 +429,7 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
  <div class="sectionline flex" id="help"><h2><CircleHelp/>规则说明</h2><button class="link" @click="go('board')"><ArrowLeft/>返回配装台</button></div>
  <section class="panel rules">
 <article><b>自动配装</b><p>按实际效果匹配目标，同技能系更高档也满足。沿用手动页的武器、等级与猎人性别。锁定防具保留当前等级，其余按满级，所有部位重新装珠。默认仅采用护石库中的记录。</p></article>
-<article><b>搜索范围</b><p>按装备和护石组合去重，每组给出一种合法装珠法。珠子可重复使用，不限制素材、珠子库存和任务进度。结果只在已找到的方案内排序。超时、停止或到达数量上限都可能还有其他方案。</p></article>
+<article><b>搜索范围</b><p>按防具和护石组合去重，每组保留余孔最多的一种插法。装饰珠可重复使用，不限制素材、珠子库存和任务进度。搜索不设套数与时限，可暂停后继续。防御力或余孔相同，按另一项从高到低排列。搜索完成前为阶段排名。</p></article>
 <article><b>穿戴与珠孔</b><p>点击部位更换装备。武器决定剑士或射手，头部按单件限制处理。新装备默认满级，可逐件降级。点带加号的空孔，再点候选珠子即可装入。多孔珠的格子会相连。点已装珠子可以替换或卸下，珠孔仅限同一部位使用。</p></article>
 <article><b>技能点数</b><p>正负点相加，达到门槛才发动，同系取达到的最高档。负点也可能发动负面技能。展开技能系可查每项来源和全部门槛。进度条仅表示当前档或首档进度。</p></article>
 <article><b>螳螂套</b><p>秘术达到 10 点，给非零合计各加 2，包括负点和护石强化。护石强化 8 → 10 后，护石原生点及护石上的珠子再算一份。加 2 本身不会翻倍。抵消为零按倍加前合计判断。</p></article>
@@ -438,7 +438,7 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
 <article><b>数据边界</b><p>基础面板只合计装备本身，不推算战斗伤害与条件增益。效果列表展示已发动和复合包含的技能，不按武器过滤。护石库可导出本机全量备份，不校验整颗护石的随机生成条件。数据来自 M01 社区资料库。</p></article>
  </section>
  </section>
- <div class="bottom"><Badge part="crest"/>MHGU　·　猎装工坊　/　v0.3.0</div>
+ <div class="bottom"><Badge part="crest"/>MHGU　·　猎装工坊　/　v0.3.1</div>
 </main>
 <div class="toast" role="status" v-if="note">{{note}}</div>
 </template>

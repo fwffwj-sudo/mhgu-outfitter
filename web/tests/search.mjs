@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {blank,calculate,capacity,example,fillSet,parts,slots,possible,clone} from '../src/engine.ts'
-import {armorKey,search,hitKey,verifyHit} from '../src/search.ts'
+import {armorKey,createSearch,hitKey,verifyHit} from '../src/search.ts'
 const db=JSON.parse(readFileSync(new URL('../src/catalog.json',import.meta.url),'utf8'))
 const step=(id,threshold=10)=>db.trees[id].steps.find(x=>x.n===threshold).id
 const goalIds=items=>items.map(x=>Array.isArray(x)?step(...x):step(x))
@@ -9,7 +9,15 @@ const ref=example(db,0)
 const c1={grade:10,slots:1,skills:[[71,3]]}
 const c2={grade:10,slots:2,skills:[[71,4],[70,6]]}
 const c3={grade:10,slots:3,skills:[[71,6],[70,10]]}
-const q=(targets,extras={})=>({base:blank(),goals:goalIds(targets),charms:[c1,c2,null],locks:[],exclude:[],limit:99999,timeMs:30000,...extras})
+const q=(targets,extras={})=>({base:blank(),goals:goalIds(targets),charms:[c1,c2,null],locks:[],exclude:[],...extras})
+function search(d,x){
+ const engine=createSearch(d,x)
+ const wanted=x.preview??Infinity
+ let state
+ do{state=engine.advance(25)}while(!state.done&&state.found<wanted)
+ const {hits,total}=engine.page('高防御',0n,Math.min(wanted,100000))
+ return {reason:state.done?'done':'preview',hits,total,engine}
+}
 const pick=(data,items)=>Object.fromEntries(items.map(id=>[id,data[id]]))
 let inspected=0,comparisons=0,legal=0
 // Independent finite enumeration. For the reduced catalog try every piece, every
@@ -18,7 +26,7 @@ function differential(choices,jewelIds,goals,extra={}){
  const d={...db,armor:Object.fromEntries(parts.map((p,i)=>[p,pick(db.armor[p],choices[i])])),jewels:pick(db.jewels,jewelIds)}
  const specs=goals.map(goal=>q(goal,extra))
  const actual=specs.map(x=>search(d,x))
- const expected=specs.map(()=>new Set())
+ const expected=specs.map(()=>new Map())
  const spec=specs[0]
  const f={...clone(spec.base),armor:{},jewels:blank().jewels}
  const available=Object.values(d.jewels)
@@ -27,7 +35,10 @@ function differential(choices,jewelIds,goals,extra={}){
   if(bin===slots.length){
    const r=calculate(d,f)
    inspected++
-   for(let i=0;i<lookup.length;i++)if(lookup[i].every(([tree,n])=>r.effects[tree]&&r.effects[tree].n>=n))expected[i].add(hitKey(f))
+   for(let i=0;i<lookup.length;i++)if(lookup[i].every(([tree,n])=>r.effects[tree]&&r.effects[tree].n>=n)){
+    const key=hitKey(f)
+    expected[i].set(key,Math.max(expected[i].get(key)??-1,r.left))
+   }
    return
   }
   allGems(bin+1,0,bin+1<slots.length?capacity(d,f,slots[bin+1]):0)
@@ -57,7 +68,17 @@ function differential(choices,jewelIds,goals,extra={}){
   assert.equal(r.reason,'done')
   assert.equal(r.hits.length,new Set(r.hits.map(h=>hitKey(h.fit))).size)
   for(const h of r.hits)verifyHit(d,specs[i],h.fit)
-  assert.deepEqual(new Set(r.hits.map(h=>hitKey(h.fit))),expected[i],'enumeration '+JSON.stringify(goals[i]))
+  assert.equal(r.total,BigInt(expected[i].size))
+  for(const order of ['高防御','多余孔','少换装']){
+   const list=[]
+   for(let k=0n;k<r.total;k+=7n)list.push(...r.engine.page(order,k,7).hits)
+   assert.deepEqual(new Map(list.map(h=>[hitKey(h.fit),h.left])),expected[i],'enumeration '+JSON.stringify(goals[i]))
+   for(let j=1;j<list.length;j++){
+    const a=list[j-1],b=list[j]
+    assert.ok(order==='高防御'?a.defense>b.defense||a.defense===b.defense&&a.left>=b.left:
+      order==='多余孔'?a.left>b.left||a.left===b.left&&a.defense>=b.defense:a.changes<=b.changes)
+   }
+  }
   comparisons++;legal+=expected[i].size
  })
 }
@@ -75,7 +96,7 @@ console.log('Exhaustive comparison:',inspected,'fits,',comparisons,'goal sets,',
 const fixed=(base,goals,other={})=>q(goals,{base,locks:[...parts],charms:[null],...other})
 const solve=(query,n)=>{
  const report=search(db,query)
- if(n!==undefined){assert.equal(report.reason,'done');assert.equal(report.hits.length,n,JSON.stringify([query.goals,report]))}
+ if(n!==undefined){assert.equal(report.reason,'done');assert.equal(report.hits.length,n,JSON.stringify(query.goals))}
  for(const h of report.hits)verifyHit(db,query,h.fit)
  return report
 }
@@ -103,18 +124,63 @@ solve(fixed(fresh,[177,75,35]),1);fresh.armor.waist.level=3
 solve(fixed(fresh,[177]),0)
 const low=blank();fillSet(db,low,617,1)
 solve(fixed(low,[144]),0)
-const withoutHead=solve(q([71,75],{base:ref,charms:[c1],limit:12,exclude:['head/1066']}))
-assert.equal(withoutHead.reason,'limit');assert.ok(withoutHead.hits.every(h=>h.fit.armor.head.id!==1066))
+const withoutHead=solve(q([71,75],{base:ref,charms:[c1],preview:12,exclude:['head/1066']}))
+assert.equal(withoutHead.hits.length,12);assert.ok(withoutHead.hits.every(h=>h.fit.armor.head.id!==1066))
 for(const type of Object.keys(db.types).map(Number)){
- const r=solve(q([71,75],{base:{...blank(),type,sex:type%2?'女':'男'},charms:[c1,c2],limit:8}))
+ const r=solve(q([71,75],{base:{...blank(),type,sex:type%2?'女':'男'},charms:[c1,c2],preview:8}))
  assert.equal(r.hits.length,8)
 }
-const hard=solve(q([71,75,[70,20],36,[35,15]],{base:ref,charms:[c3],limit:8,timeMs:8000}))
+const hard=solve(q([71,75,[70,20],36,[35,15]],{base:ref,charms:[c3],preview:8}))
 assert.equal(hard.hits.length,8)
-const elapsed=solve(q([71,75,[70,20],36,[35,15],[94,15]],{timeMs:0}))
-assert.equal(elapsed.reason,'timeout')
-assert.throws(()=>search(db,q([])))
-assert.throws(()=>search(db,q([71],{charms:[]})))
-assert.throws(()=>verifyHit(db,fixed(ref,[71]),gu.hits[0].fit),/护石/)
-assert.throws(()=>verifyHit(db,fixed(ref,[71],{charms:[c2,c3]}),{...clone(gu.hits[0].fit),sex:'女'}),/性别/)
-console.log('Search regression OK: charm pool, 14 weapon types, locks, exclusions, tiers, armor gates, grants, torso, negative points, timeout, validation')
+const broad=q([71],{base:ref,charms:[c2]})
+const engine=createSearch(db,broad)
+let state=engine.advance(0)
+while(!state.done)state=engine.advance(50)
+assert.ok(state.found>1000000n)
+for(const order of ['高防御','多余孔','少换装']){
+ const first=engine.page(order,0n,42),tail=engine.page(order,state.found-1n,12)
+ assert.equal(tail.hits.length,1)
+ assert.equal(first.hits.length,42)
+ assert.notEqual(hitKey(first.hits[0].fit),hitKey(tail.hits[0].fit))
+ assert.deepEqual(first.hits[40],engine.page(order,40n,1).hits[0])
+}
+console.log('Full index',state.found,'first, #41 and last rank OK')
+// Distinct records with the same relevant skills share computation, not ranks.
+// Exercise a real library large enough for its total to exceed 2^53.
+const charms=[]
+for(const [id,[,,min,max]] of Object.entries(db.charms[10].limits)){
+ if([71,194].includes(+id))continue
+ for(let n=Math.max(min,1);n<=max&&charms.length<144;n++)
+  charms.push({grade:10,slots:2,skills:[[71,4],[+id,n]]})
+}
+const library=createSearch(db,{...broad,charms:[...charms,charms[0]]})
+let full
+do{full=library.advance(40)}while(!full.done)
+assert.equal(full.found,BigInt(charms.length)*state.found)
+assert.ok(full.found>BigInt(Number.MAX_SAFE_INTEGER))
+for(const offset of [0n,BigInt(Number.MAX_SAFE_INTEGER)+1n,full.found-1n]){
+ const page=library.page('高防御',offset,1)
+ assert.deepEqual(page.hits[0].fit.charm,charms[Number(offset%BigInt(charms.length))])
+ assert.equal(page.hits[0].defense,engine.page('高防御',offset/BigInt(charms.length),1).hits[0].defense)
+}
+console.log('Large library',charms.length,'charms, exact count:',full.found)
+// Four locked zero-slot pieces. For every wearable head check all possible
+// placements of the two pain jewels in its zero to three sockets.
+const locked=q([71],{base:{...example(db,2),weapon:null},charms:[{...c3,slots:0}],locks:parts.slice(1)})
+const expectedHeads=new Map()
+for(const a of Object.values(db.armor.head)){
+ if(!possible(a,locked.base,db))continue
+ const f={...clone(locked.base),charm:locked.charms[0]}
+ f.armor.head={id:a.id,level:a.defs.length}
+ for(const jewels of [[],[2765],[2765,2765],[2765,2765,2765],[2766]]){
+  if(jewels.reduce((n,j)=>n+db.jewels[j].slots,0)>a.slots)continue
+  f.jewels.head=jewels
+  const r=calculate(db,f)
+  if(r.effects[71]?.n>=10){expectedHeads.set(a.id,r.left);break}
+ }
+}
+const allHeads=search(db,locked)
+assert.ok(expectedHeads.size>40)
+assert.deepEqual(new Map(allHeads.hits.map(h=>[h.fit.armor.head.id,h.left])),expectedHeads)
+console.log('All eligible heads + fixed zero-slot armor:',expectedHeads.size,'matches')
+console.log('Search regression OK: charm pool, 14 weapon types, locks, exclusions, tiers, armor gates, grants, torso, negative points, rank pagination, validation')

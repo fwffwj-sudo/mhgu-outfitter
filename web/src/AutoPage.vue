@@ -2,8 +2,8 @@
 import {computed,onBeforeUnmount,ref,watch,nextTick} from 'vue'
 import {ScanSearch,Search,ShieldCheck,Gem,LockKeyhole,ArrowRight,ArrowLeft,ChevronRight,ChevronLeft,Plus,Check,X,Ban,Square,RefreshCcw,Clock3,Sparkles,SlidersHorizontal,BookMarked,ChevronDown,Swords,AlertTriangle,LoaderCircle} from 'lucide-vue-next'
 import {calculate,clone,parts,slots,label,capacity,type Charm,type Fit,type Part,type Slot,type Step} from './engine'
-import {armorKey,charmId,stepsOf,verifyHit,type Query,type Hit,type Progress,type Report} from './search'
-import {config as c,hits} from './autoState'
+import {armorKey,charmId,stepsOf,verifyHit,type Query,type Page,type Progress} from './search'
+import {config as c,results,session} from './autoState'
 import {db,charmText,gear,match,norm,treeIndex} from './data'
 import Solver from './search.worker?worker&inline'
 import Badge from './Badge.vue'
@@ -52,7 +52,7 @@ function useManual(){
 }
 function clear(){
  c.ids=[];skillQuery.value='';expanded.value=false;c.use='all';c.selected=[]
- c.locks=[];c.exclude=[];c.limit=40;c.seconds=8;charmQuery.value='';setup.value=false
+ c.locks=[];c.exclude=[];c.sort='高防御';charmQuery.value='';setup.value=false
 }
 const library=computed(()=>props.charms.map(item=>({item,key:charmId(item),text:charmText(item)})))
 const filtered=computed(()=>library.value.filter(x=>match(x.text+' '+db.charms[x.item.grade].name+' '+x.item.skills.map(([t])=>treeIndex[t]).join(' '),charmQuery.value)))
@@ -77,67 +77,85 @@ function excludeName(k:string){
  return label[p as Part]+' · '+db.armor[p as Part][+id].name
 }
 const fingerprint=computed(()=>JSON.stringify([props.base.type,props.base.weapon,props.base.sex,
- c.ids,using.value.map(charmId),c.locks.map(p=>[p,props.base.armor[p]]),c.exclude,c.limit,c.seconds]))
+ c.ids,using.value.map(charmId),c.locks.map(p=>[p,props.base.armor[p]]),c.exclude]))
 const running=computed(()=>c.status==='running')
-let worker:Worker|undefined
-function stop(){
- worker?.terminate();worker=undefined
- if(running.value)c.status='cancelled'
+const hits=computed(()=>results.value?.hits??[])
+const start=computed(()=>results.value?.start??0n)
+const total=computed(()=>c.progress?.found??0n)
+const position=computed(()=>start.value+BigInt(c.show))
+const outdated=computed(()=>results.value&&results.value.total!==total.value)
+const jump=ref('')
+function request(rank:bigint){
+ if(rank<0n||rank>=total.value)return
+ session.worker?.postMessage({type:'page',rank,order:c.sort})
 }
-onBeforeUnmount(stop)
+function goToRank(){
+ const input=jump.value.replace(/[,，\s]/g,'')
+ if(!/^\d+$/.test(input))return
+ const n=BigInt(input)
+ request(n<1n?0n:n>total.value?total.value-1n:n-1n)
+ jump.value=''
+}
+function pause(){
+ if(running.value){
+  c.status='cancelled'
+  session.worker?.postMessage({type:'pause'})
+ }
+}
+function resume(){
+ if(c.status!=='cancelled')return
+ c.status='running'
+ session.worker?.postMessage({type:'resume'})
+}
+onBeforeUnmount(pause)
 function resetResults(){
- stop();hits.value=[];c.issue='';c.progress=null;c.status='idle';c.show=0
+ session.worker?.terminate()
+ session.worker=undefined
+ results.value=null;c.issue='';c.progress=null;c.status='idle';c.show=0;jump.value=''
 }
 watch(fingerprint,v=>{if(c.fingerprint!==v)resetResults()},{immediate:true,flush:'sync'})
 function query():Query{
  const b=clone(props.base)
  b.charm=null
  for(const s of slots)b.jewels[s]=[]
- return clone({base:b,goals:c.ids,charms:using.value,locks:c.locks,exclude:c.exclude,limit:c.limit,timeMs:c.seconds*1000})
+ return clone({base:b,goals:c.ids,charms:using.value,locks:c.locks,exclude:c.exclude})
 }
 function fail(message:string){
- stop();c.status='error';c.issue=message
+ resetResults();c.status='error';c.issue=message
 }
+type Update={progress?:Progress&{done:boolean};paused?:boolean;page?:Page;focus:number;error?:string}
 function run(){
  if(blocked.value||running.value)return
  resetResults()
  const data=query()
  c.fingerprint=fingerprint.value;c.status='running'
  try{
-  const w=worker=new Solver()
-  w.onmessage=({data:msg}:{data:{progress?:Progress;hit?:Hit;finish?:Omit<Report,'hits'>;error?:string}})=>{
-   if(worker!==w)return
+  const w=session.worker=new Solver()
+  w.onmessage=({data:msg}:{data:Update})=>{
+   if(session.worker!==w)return
    try{
     if(msg.error){fail(msg.error);return}
-    if(msg.progress)c.progress=msg.progress
-    if(msg.hit)hits.value=[...hits.value,verifyHit(db,data,msg.hit.fit)]
-    if(msg.finish){
-     c.progress=msg.finish;c.status=msg.finish.reason
-     stop()
+    if(msg.progress){
+     c.progress=msg.progress
+     if(msg.progress.done)c.status='done'
+    }
+    if(msg.page&&msg.page.order===c.sort){
+     for(const h of msg.page.hits)verifyHit(db,data,h.fit)
+     results.value=msg.page;c.show=msg.focus
     }
    }catch(e){fail(e instanceof Error?e.message:'结果校验失败')}
   }
-  w.onerror=e=>{if(worker===w)fail(e.message||'无法启动本地搜索，请使用 Edge 或 Chrome 打开')}
-  w.postMessage({query:data,db})
+  w.onerror=e=>{if(session.worker===w)fail(e.message||'无法启动本地搜索，请使用 Edge 或 Chrome 打开')}
+  w.postMessage({type:'start',query:data,db,order:c.sort})
   if(innerWidth<960)nextTick(()=>resultBox.value?.scrollIntoView({block:'start'}))
  }catch(e){fail(e instanceof Error?e.message:'搜索无法启动')}
 }
-const sorted=computed(()=>{
- const a=hits.value.slice()
- const changed=(h:Hit)=>parts.filter(p=>h.fit.armor[p]?.id!==props.base.armor[p]?.id).length
- return a.sort((a,b)=>{
-  if(c.sort==='高防御')return b.defense-a.defense||b.left-a.left
-  if(c.sort==='多余孔')return b.left-a.left||b.defense-a.defense
-  if(c.sort==='少换装')return changed(a)-changed(b)||a.bad-b.bad||b.defense-a.defense
-  return a.bad-b.bad||b.defense-a.defense||b.left-a.left||a.used-b.used
- })
-})
-const hit=computed(()=>sorted.value[c.show])
+const hit=computed(()=>hits.value[c.show])
 const outfit=computed(()=>hit.value?.fit)
 const stats=computed(()=>outfit.value?calculate(db,outfit.value):null)
 const additions=computed(()=>Object.values(stats.value?.active??{}).filter(s=>!selected.value.some(t=>t.tree===s.tree&&s.n>0)))
 const message=computed(()=>({
- idle:'等待搜索',running:'正在搜索',cancelled:'已停止，搜索未完成',done:'已检查全部组合',limit:'达到结果上限，尚有组合未检查',timeout:'已到时间上限，搜索未完成',error:'搜索失败'
+ idle:'等待搜索',running:'正在搜索全部组合',cancelled:'已暂停，可继续搜索',done:'已检查全部组合',error:'搜索失败'
 })[c.status])
 const names=(fit:Fit,s:Slot)=>{
  if(s==='charm')return fit.charm?db.charms[fit.charm.grade].name:'不带护石'
@@ -154,14 +172,10 @@ function loadFit(){
  if(!outfit.value||c.fingerprint!==fingerprint.value)return
  try{
   const f=verifyHit(db,query(),outfit.value).fit
-  f.name=('自配 · '+selected.value.slice(0,3).map(x=>x.name).join(' + ')+' #'+(c.show+1)).slice(0,48)
+  f.name=('自配 · '+selected.value.slice(0,3).map(x=>x.name).join(' + ')+' #'+(position.value+1n)).slice(0,48)
   emit('load',f)
  }catch(e){fail(e instanceof Error?e.message:'导入前校验未通过')}
 }
-const strip=computed(()=>{
- const start=Math.max(0,Math.min(c.show-1,sorted.value.length-3))
- return sorted.value.slice(start,start+3).map((h,i)=>({h,i:i+start}))
-})
 function reason(s:Step){
  const r=stats.value!
  const item=r.effects[s.tree]
@@ -230,25 +244,22 @@ function reason(s:Step){
      </div>
     </template>
     <div v-if="c.exclude.length" class="tokens removals"><button v-for="k in c.exclude" @click="c.exclude=c.exclude.filter(x=>x!==k)">{{excludeName(k)}}<X/></button></div>
-    <div class="bounds flex">
-     <label>结果上限<select v-model="c.limit" aria-label="结果上限"><option v-for="n in [10,40,100,200]" :value="n">{{n}} 组</option></select></label>
-     <label>搜索时长<select v-model="c.seconds" aria-label="搜索时长"><option v-for="n in [2,8,30,90]" :value="n">{{n}} 秒</option></select></label>
-    </div>
    </div>
   </section>
   <footer>
-   <button v-if="running" class="primary start" @click="stop"><Square/>停止搜索</button>
+   <button v-if="running" class="primary start" @click="pause"><Square/>暂停搜索</button>
+   <button v-else-if="c.status==='cancelled'" class="primary start" @click="resume"><ScanSearch/>继续搜索</button>
    <button v-else class="primary start" :disabled="!!blocked" @click="run"><ScanSearch/>{{hits.length?'重新搜索':'开始搜索'}}</button>
-   <small>{{blocked||'允许同系更高档和复合技能 · 装饰珠数量不限'}}</small>
+   <small>{{blocked||'不限套数和时长 · 每套优先保留最多空孔'}}</small>
   </footer>
  </div>
  <section class="panel outputs" ref="resultBox">
-  <header class="flex"><h2><BookMarked/>配装结果 <span class="count">{{hits.length}} 组</span></h2>
-   <select v-model="c.sort" aria-label="结果排序" @change="c.show=0"><option value="综合">综合排序</option><option value="高防御">防御优先</option><option value="多余孔">余孔优先</option><option value="少换装">少换防具</option></select>
+  <header class="flex"><h2><BookMarked/>配装结果 <span class="count">{{total.toLocaleString()}} 组</span></h2>
+   <select v-model="c.sort" aria-label="结果排序" @change="request(0n)"><option value="高防御">防御力从高到低</option><option value="多余孔">剩余孔位从多到少</option><option value="少换装">少换防具优先</option></select>
   </header>
   <div class="searchState flex" v-if="c.status!=='idle'" role="status">
    <span><LoaderCircle v-if="running" class="spin"/>{{message}}</span>
-   <small v-if="c.progress"><Clock3/>{{(c.progress.ms/1000).toFixed(2)}} 秒 · {{c.progress.nodes.toLocaleString()}} 个搜索节点</small>
+   <small v-if="c.progress"><Clock3/>{{(c.progress.ms/1000).toFixed(1)}} 秒 · {{c.progress.checks.toLocaleString()}} 种技能与孔位组合</small>
   </div>
   <div v-if="!outfit||!stats" class="blankResults">
    <div class="insignia"><Badge part="crest"/></div>
@@ -259,23 +270,40 @@ function reason(s:Step){
     <button class="outline" v-else-if="!charms.length&&c.use!=='none'" @click="emit('go','charms')"><Gem/>前往护石库</button>
     <div class="tokens goals" v-else><span v-for="s in selected">{{s.name}}</span></div>
    </template>
-   <template v-else-if="running"><h2>正在匹配装备与装饰珠</h2><p>可以随时停止。已核对的结果会保留下来。</p></template>
+   <template v-else-if="running"><h2>正在匹配装备与装饰珠</h2><p>可随时暂停或继续，已找到的方案会保留。</p></template>
    <template v-else-if="c.status==='error'"><h2>未能完成搜索</h2><p>{{c.issue}}</p></template>
    <template v-else><h2>{{c.status==='done'?'当前条件下没有符合的配装':'搜索未完成，暂未找到配装'}}</h2>
-    <p>{{c.status==='done'?'可以检查锁定部位、排除项，或调整目标技能。':'可在「部位与搜索范围」增加搜索时长，或调整条件重搜。'}}</p>
+    <p>{{c.status==='done'?'可以检查锁定部位、排除项，或调整目标技能。':'可以继续搜索，或调整条件后重搜。'}}</p>
    </template>
   </div>
   <template v-else>
+   <div class="resultTools flex">
+    <div class="turn">
+     <button class="link" @click="request(0n)" :disabled="!start&&!outdated&&!c.show">首页</button>
+     <button class="icon" aria-label="上一页" @click="request(start-6n)" :disabled="!start"><ChevronLeft/></button>
+     <span>第 {{(start+1n).toLocaleString()}} – {{(start+BigInt(hits.length)).toLocaleString()}} 组</span>
+     <button class="icon" aria-label="下一页" @click="request(start+6n)" :disabled="start+6n>=total"><ChevronRight/></button>
+     <button class="link" @click="request(total-1n)" :disabled="position+1n>=total">末组</button>
+    </div>
+    <form class="turn" @submit.prevent="goToRank">
+     <input aria-label="跳转到第几组" inputmode="numeric" v-model="jump" placeholder="输入序号" maxlength="30">
+     <button type="submit" class="link" :disabled="!jump">跳转</button>
+    </form>
+   </div>
+   <button v-if="outdated" class="refreshRank" @click="request(position)"><RefreshCcw/>搜索有新结果，刷新当前排名</button>
    <div class="strip">
-    <button class="icon" aria-label="上一个方案" @click="c.show--" :disabled="!c.show"><ChevronLeft/></button>
-    <button class="hit" v-for="{h,i} in strip" :class="{current:i===c.show}" @click="c.show=i">
-     <b>方案 {{i+1}}</b><small>防 {{h.defense}} · 余 {{h.left}} 孔</small>
+    <button class="hit" v-for="(h,i) in hits" :key="i" :aria-pressed="i===c.show" :class="{current:i===c.show}" @click="request(start+BigInt(i))">
+     <b>#{{(start+BigInt(i)+1n).toString()}}</b><small>防 {{h.defense}} · 余 {{h.left}} 孔</small>
     </button>
-    <button class="icon" aria-label="下一个方案" @click="c.show++" :disabled="c.show>=hits.length-1"><ChevronRight/></button>
    </div>
    <div class="outTitle flex">
-    <div class="rank"><select v-model="c.show" aria-label="选择方案"><option v-for="(r,i) in sorted" :value="i">方案 {{i+1}} / {{hits.length}}</option></select>
-    <span>防御 <b>{{stats.defense}}</b></span><span>余孔 <b>{{stats.left}}</b> / {{stats.total}}</span></div>
+    <div class="rank">
+     <div class="turn">
+      <button class="icon" aria-label="上一个方案" @click="request(position-1n)" :disabled="!position"><ChevronLeft/></button>
+      <strong>方案 {{(position+1n).toString()}}</strong>
+      <button class="icon" aria-label="下一个方案" @click="request(position+1n)" :disabled="position+1n>=total"><ChevronRight/></button>
+     </div>
+     <span>防御 <b>{{stats.defense}}</b></span><span>余孔 <b>{{stats.left}}</b> / {{stats.total}}</span></div>
     <button class="primary adopt" @click="loadFit">导入手动配装<ArrowRight/></button>
    </div>
    <div class="achieved">
@@ -298,7 +326,7 @@ function reason(s:Step){
     </div>
    </div>
    <div class="extras" v-if="additions.length"><small>同时发动</small><span v-for="s in additions" :class="{danger:s.n<0}"><AlertTriangle v-if="s.n<0"/>{{s.name}}</span></div>
-   <footer class="resultNote"><small>各部位单独计孔 · 每套显示一种装珠法 · 仅对已找到的方案排序</small></footer>
+   <footer class="resultNote"><small>同一套防具与护石只计一次 · 显示余孔最多的一种插法{{c.status==='done'&&!outdated?'':' · 当前为阶段排名'}}</small></footer>
   </template>
  </section>
  </div>
