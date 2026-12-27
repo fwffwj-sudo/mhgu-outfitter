@@ -4,7 +4,7 @@ import {ScanSearch,Search,ShieldCheck,Gem,LockKeyhole,ArrowRight,ArrowLeft,Chevr
 import {calculate,clone,parts,slots,label,capacity,type Charm,type Fit,type Part,type Slot,type Step} from './engine'
 import {armorKey,charmId,stepsOf,verifyHit,type Query,type Page,type Progress} from './search'
 import {config as c,results,session} from './autoState'
-import {db,charmText,gear,match,norm,treeIndex} from './data'
+import {db,catalogText,charmText,gear,match,norm,treeIndex} from './data'
 import Solver from './search.worker?worker&inline'
 import Badge from './Badge.vue'
 import Stone from './Stone.vue'
@@ -14,7 +14,10 @@ import './auto.css'
 const props=defineProps<{base:Fit;charms:Charm[]}>()
 const emit=defineEmits<{go:[string];load:[Fit]}>()
 const skillQuery=ref(''),expanded=ref(false),charmQuery=ref(''),setup=ref(false)
-const resultBox=ref<HTMLElement>()
+const resultBox=ref<HTMLElement>(),criteriaBox=ref<HTMLElement>()
+function jumpTo(el?:HTMLElement){
+ el?.scrollIntoView({block:'start',behavior:'instant'})
+}
 const weapon=computed(()=>props.base.weapon?db.types[props.base.type].lines[props.base.weapon.id]:null)
 const style=computed(()=>db.types[props.base.type].style)
 const all=stepsOf(db)
@@ -55,11 +58,17 @@ function clear(){
  c.locks=[];c.exclude=[];c.sort='高防御';charmQuery.value='';setup.value=false
 }
 const library=computed(()=>props.charms.map(item=>({item,key:charmId(item),text:charmText(item)})))
-const filtered=computed(()=>library.value.filter(x=>match(x.text+' '+db.charms[x.item.grade].name+' '+x.item.skills.map(([t])=>treeIndex[t]).join(' '),charmQuery.value)))
-const using=computed<(Charm|null)[]>(()=>c.use==='none'?[null]:c.use==='all'?props.charms:library.value.filter(x=>c.selected.includes(x.key)).map(x=>x.item))
+const charmLimit=ref(24)
+watch(charmQuery,()=>charmLimit.value=24)
+const filtered=computed(()=>!charmQuery.value.trim()?library.value:library.value.filter(x=>match(x.text+' '+db.charms[x.item.grade].name+' '+x.item.skills.map(([t])=>treeIndex[t]).join(' '),charmQuery.value)))
+const checked=computed(()=>new Set(c.selected))
+const using=computed<(Charm|null)[]>(()=>c.use==='none'?[null]:c.use==='all'?props.charms:library.value.filter(x=>checked.value.has(x.key)).map(x=>x.item))
 const blocked=computed(()=>!c.ids.length?'请先选择目标技能':!using.value.length?props.charms.length?'请选择至少一颗护石':'护石库为空，可先录入或选择不带护石':'')
 c.locks=c.locks.filter(p=>props.base.armor[p]&&!c.exclude.includes(armorKey(p,props.base.armor[p]!.id)))
-c.selected=c.selected.filter(k=>library.value.some(x=>x.key===k))
+if(c.selected.length){
+ const available=new Set(library.value.map(x=>x.key))
+ c.selected=c.selected.filter(k=>available.has(k))
+}
 const noArmor=computed(()=>parts.every(p=>!props.base.armor[p]))
 function toggleLock(p:Part){
  if(c.locks.includes(p)){c.locks=c.locks.filter(x=>x!==p);return}
@@ -146,8 +155,8 @@ function run(){
    }catch(e){fail(e instanceof Error?e.message:'结果校验失败')}
   }
   w.onerror=e=>{if(session.worker===w)fail(e.message||'无法启动本地搜索，请使用 Edge 或 Chrome 打开')}
-  w.postMessage({type:'start',query:data,db,order:c.sort})
-  if(innerWidth<960)nextTick(()=>resultBox.value?.scrollIntoView({block:'start'}))
+  w.postMessage({type:'start',query:data,catalog:catalogText,order:c.sort})
+  if(innerWidth<960)nextTick(()=>jumpTo(resultBox.value))
  }catch(e){fail(e instanceof Error?e.message:'搜索无法启动')}
 }
 const hit=computed(()=>hits.value[c.show])
@@ -194,8 +203,14 @@ function reason(s:Step){
    <Swords/><span>{{weapon?.name??'不带武器'}}{{base.weapon?' Lv.'+base.weapon.level:''}} · {{capacity(db,base,'weapon')}} 孔</span><span>更换</span><ChevronRight/>
   </button>
  </header>
+ <div class="searchRail" v-if="c.status!=='idle'">
+  <button @click="jumpTo(criteriaBox)"><SlidersHorizontal/>条件 {{selected.length}}</button>
+  <button @click="jumpTo(resultBox)"><BookMarked/>结果 {{total.toLocaleString()}}</button>
+  <button v-if="running" @click="pause"><Square/>暂停</button>
+  <button v-else-if="c.status==='cancelled'" @click="resume"><ScanSearch/>继续</button>
+ </div>
  <div class="automatic">
- <div class="panel criteria">
+ <div class="panel criteria" ref="criteriaBox">
   <header class="flex"><h2><ScanSearch/>搜索条件</h2><button class="link" @click="clear"><RefreshCcw/>重置</button></header>
   <section>
    <div class="flex"><h3>目标技能 <small>{{c.ids.length}} 项</small></h3>
@@ -224,9 +239,10 @@ function reason(s:Step){
     <div class="infoBox" v-if="!charms.length">库中还没有护石。请先录入，或选「不带护石」。<button class="link" @click="emit('go','charms')">去录入<ArrowRight/></button></div>
     <template v-else-if="c.use==='selected'">
      <label class="search"><Search/><input type="search" v-model="charmQuery" placeholder="筛选库中护石"></label>
-     <label class="pickCharm" v-for="entry in filtered" :key="entry.key"><input type="checkbox" v-model="c.selected" :value="entry.key">
+     <label class="pickCharm" v-for="entry in filtered.slice(0,charmLimit)" :key="entry.key"><input type="checkbox" v-model="c.selected" :value="entry.key">
       <span>{{entry.text}}</span><small>{{db.charms[entry.item.grade].name}} · {{entry.item.slots}} 孔</small>
      </label>
+     <button class="more" v-if="filtered.length>charmLimit" @click="charmLimit+=24">再显示 {{Math.min(24,filtered.length-charmLimit)}} 颗 · 还有 {{filtered.length-charmLimit}} 颗</button>
      <small v-if="!filtered.length">没有匹配的护石</small>
     </template>
     <div class="singleInfo" v-else-if="charms.length===1"><Gem/>{{charmText(charms[0])}} · {{charms[0].slots}} 孔</div>

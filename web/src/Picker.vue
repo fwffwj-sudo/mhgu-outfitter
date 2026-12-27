@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref,computed,watch,nextTick} from 'vue'
+import {ref,computed,watch,nextTick,onUnmounted} from 'vue'
 import {Search,Trash2,Plus,ChevronsDown,ChevronsUp,X,Check,Gem,ChevronRight} from 'lucide-vue-next'
 import {label,possible,wholeSet,fillSet,clone,sign,adapt,type Fit,type Slot,type Charm} from './engine'
 import {db,match,charmText,charmKey,treeIndex} from './data'
@@ -52,7 +52,19 @@ const all=computed<Row[]>(()=>{
  }))
 })
 
-const rows=computed(()=>all.value.filter(r=>(isGem.value?(!min.value||r.slots===min.value):r.slots>=min.value)&&(!rare.value||rare.value===r.rare)&&match(r.search,q.value)))
+// On phones, expand the long list in batches as it approaches the viewport.
+const compact=matchMedia('(max-width:759px)')
+const phone=ref(compact.matches)
+const onWidth=()=>phone.value=compact.matches
+compact.addEventListener('change',onWidth)
+const more=ref<HTMLElement>()
+const visible=computed(()=>long.value&&!phone.value?Infinity:limit.value)
+const observer=typeof IntersectionObserver==='undefined'?null:new IntersectionObserver(entries=>{
+ if(long.value&&phone.value&&entries.some(x=>x.isIntersecting))limit.value+=24
+},{rootMargin:'400px'})
+watch(more,el=>{observer?.disconnect();if(el)observer?.observe(el)},{flush:'post'})
+onUnmounted(()=>{observer?.disconnect();compact.removeEventListener('change',onWidth)})
+const rows=computed(()=>all.value.filter(r=>(isGem.value?(!min.value||r.slots===min.value):r.slots>=min.value)&&(!rare.value||rare.value===r.rare)&&(!q.value.trim()||match(r.search,q.value))))
 function backToStart(){
  if(pool.value&&pool.value.getBoundingClientRect().top<0)pool.value.scrollIntoView({block:'start'})
 }
@@ -61,7 +73,7 @@ watch(()=>props.fit.type,v=>{type.value=v})
 watch(mode,()=>{q.value='';min.value=0;rare.value=0;type.value=props.fit.type;long.value=false})
 watch([q,min,rare,type,()=>props.slot,mode],()=>{limit.value=8;emit('preview',null);backToStart()})
 watch(available,n=>{if(isGem.value&&min.value>n)min.value=0})
-function toggleLong(){if(long.value)backToStart();long.value=!long.value;limit.value=8}
+function toggleLong(){if(long.value)backToStart();long.value=!long.value;limit.value=long.value&&phone.value?24:8}
 function plan(r?:Row,full=false){
  const f=clone(props.fit),s=props.slot
  if(props.gem!==undefined)f.jewels[s].splice(props.gem,1,...(r?[r.id]:[]))
@@ -90,6 +102,7 @@ function bare(){
  emit('apply',f,false)
 }
 function peek(r:Row,full=false){
+ if(matchMedia('(hover: none)').matches)return
  const x=plan(r,full)
  adapt(db,x);emit('preview',x)
 }
@@ -104,7 +117,7 @@ function peek(r:Row,full=false){
   </header>
   <div class="tools">
    <div class="flex">
-    <label class="search"><Search/><input type="search" aria-label="搜索候选" v-model="q" :placeholder="mode==='weapon'?'搜索武器线、英文形态或属性':'搜索名称、技能或别名，如弱特'"></label>
+    <label class="search"><Search/><input type="search" aria-label="搜索候选" enterkeyhint="search" @keydown.enter="($event.target as HTMLInputElement).blur()" v-model="q" :placeholder="mode==='weapon'?'搜索武器线、英文形态或属性':'搜索名称、技能或别名，如弱特'"></label>
     <select v-if="mode==='weapon'" aria-label="武器种类" v-model="type"><option v-for="t in db.types" :key="t.id" :value="t.id">{{t.name}}</option></select>
    </div>
    <div class="flex filters">
@@ -123,7 +136,7 @@ function peek(r:Row,full=false){
   </div>
  </div>
  <div class="options" @mouseleave="emit('preview',null)">
-  <div class="choice" v-for="r in rows.slice(0,long?rows.length:limit)" :key="r.id" :data-id="r.id" :class="{picked:r.equipped}" @mouseleave="emit('preview',null)">
+  <div class="choice" v-for="r in rows.slice(0,visible)" :key="r.id" :data-id="r.id" :class="{picked:r.equipped}" @mouseleave="emit('preview',null)">
    <button class="choose" :aria-label="isGem?(equipped?'替换为':'装入')+r.name:undefined" @click="choose(r)" @mouseenter="peek(r)" @focus="peek(r)" @blur="emit('preview',null)">
     <Stone v-if="isGem" :id="r.id"/>
     <Badge v-else :part="slot"/>
@@ -135,7 +148,7 @@ function peek(r:Row,full=false){
    </button>
    <button class="outline" v-if="r.full" @click="choose(r,true)" @mouseenter="peek(r,true)" @focus="peek(r,true)" @blur="emit('preview',null)">穿整套</button>
   </div>
-  <button v-if="!long&&limit<rows.length" class="more" @click="limit+=12"><ChevronsDown/>再显示 {{Math.min(12,rows.length-limit)}} 项</button>
+  <button v-if="visible<rows.length" ref="more" :key="limit" class="more" @click="limit+=12"><ChevronsDown/>再显示 {{Math.min(12,rows.length-limit)}} 项</button>
   <div v-if="!rows.length" class="empty">
    <template v-if="isGem&&!available"><Check/><b>{{label[slot]}}没有空孔</b><span>点已装珠子替换，或选其他部位的空孔。</span></template>
    <template v-else-if="mode==='charm'&&!charms.length"><Badge part="charm"/><b>还没有收藏的护石</b><button class="outline" @click="emit('edit',fit.charm)">{{fit.charm?'编辑当前护石':'录入护石'}}</button></template>

@@ -1,6 +1,6 @@
 import {createSearch,type Query,type Order,type Progress} from './search'
 import type {Catalog} from './engine'
-type Request={type:'start';db:Catalog;query:Query;order:Order}|{type:'page';order:Order;rank:bigint}|{type:'pause'|'resume'}
+type Request={type:'start';catalog:string;query:Query;order:Order}|{type:'page';order:Order;rank:bigint}|{type:'pause'|'resume'}
 let index:ReturnType<typeof createSearch>|undefined
 let progress:Progress&{done:boolean}
 let paused=false,scheduled=false,pinned=false,last=0,shown=0n
@@ -36,7 +36,7 @@ function schedule(){
 self.onmessage=({data}:{data:Request})=>{
  try{
   if(data.type==='start'){
-   index=createSearch(data.db,data.query)
+   index=createSearch(JSON.parse(data.catalog) as Catalog,data.query)
    order=data.order
    progress={nodes:0,checks:0,found:0n,ms:0,done:false}
    schedule()

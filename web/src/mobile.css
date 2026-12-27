@@ -1,0 +1,211 @@
+/* Touch layout for the same five routes. Reserve space for the visible bars,
+   including devices with a display cutout or a home indicator. */
+.searchRail{display:none}
+@media (max-width:1079px){
+ :root{--cut-top:env(safe-area-inset-top,0px);--cut-bottom:env(safe-area-inset-bottom,0px);--cut-x:max(env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}
+ .top{padding-top:var(--cut-top)}
+ .top .wrap{height:calc(var(--nav) - var(--cut-top) - 2px)}
+ .wrap{max-width:calc(100% - var(--cut-x)*2 - 22px)}
+ .utilities>button,.utilities>label{min-width:42px;min-height:42px;justify-content:center}
+ .utilities{gap:2px}
+ .equipment .equiprow .gearname b{overflow-wrap:anywhere;white-space:normal;line-height:1.35}
+ .record b,.worn b,.warning,.rules p,.hint,.demo .sub{overflow-wrap:anywhere}
+ .record .icon,.record .outline{min-height:42px;min-width:40px}
+ .more{min-height:48px}
+ button,.link,select,.pickCharm,label.examples{touch-action:manipulation}
+ button:active:not(:disabled){filter:brightness(.92)}
+ .pagebody .record .detail .sub{white-space:normal;overflow-wrap:anywhere}
+ .pagebody .record .detail{flex:1;min-width:0}
+ .pagebody .record .detail b{white-space:normal;overflow-wrap:anywhere}
+ .pickCharm{min-height:46px}
+ .auto .pickCharm input:not([hidden]){height:20px;width:20px}
+ .planrow .wear .detail>span,.planrow .wear .detail>small{overflow-wrap:anywhere;white-space:normal}
+ .planrow .wear .detail>span{flex-wrap:wrap;gap:2px 6px}
+ .blankResults p{max-width:100%}
+ .rules .link,.demo .detail b,.issueText,.extras span,.tokens button{overflow-wrap:anywhere}
+}
+@media (min-width:760px) and (max-width:1079px){
+ :root{--nav:calc(55px + var(--cut-top))}
+ .top .wrap{width:calc(100% - 22px)}
+ .top nav{gap:4px}
+ .top nav button{font-size:13px;padding:0 4px;gap:4px}
+ .miniresult{height:42px}
+ .pagebody .charmgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .editorpanel select{max-width:100%}
+ .equiprow .sockets{grid-template-rows:48px}
+ .equiprow .eject{width:26px}
+ .equiprow .single .eject{height:25px;width:24px}
+}
+@media (max-width:959px){
+ .auto .criteria,.auto .outputs{scroll-margin-top:46px}
+ .auto:has(.searchRail) .outputs{min-height:calc(100svh - var(--nav) - var(--dock,0px) - 46px)}
+ .auto:has(.searchRail) .outputs .count{display:none}
+ .searchRail{position:sticky;top:var(--nav);z-index:8;background:var(--paper);display:flex;gap:3px;align-items:center;justify-content:space-between;padding:0 6px;border:1px solid #d6e2d7;box-shadow:0 3px 8px #103e3810;margin:0 0 10px;border-radius:9px}
+ .searchRail button{font-size:13px;min-height:44px;gap:5px;padding:0 5px;color:var(--teal);font-weight:600}
+ .searchRail button:nth-child(2){flex:1;font-variant-numeric:tabular-nums;white-space:normal;overflow-wrap:anywhere}
+ .searchRail button svg.lucide{width:16px;height:16px}
+ .searchRail button:last-child:not(:nth-child(2)){color:#965914}
+ .auto .outputs>header{padding-block:8px}
+ .auto .outputs>header h2{min-width:0}
+ .auto .outputs select{height:42px}
+ .auto .tokens button{min-height:40px;font-size:13px;padding:6px 9px}
+ .auto .tokens{gap:7px}
+ .auto .sources button,.auto .criteria .link,.auto .reveal,.auto .freeze button{min-height:40px}
+ .auto .criteria>section{padding-block:10px}
+ .criteria .allskills{margin-top:3px}
+ .criteria .start,.outputs .adopt{height:46px}
+ .auto .resultTools .turn input{height:42px}
+ .auto .turn .link,.auto .turn .icon{height:42px;min-width:38px}
+ .auto .turn{gap:3px}
+ .auto .resultTools{gap:6px}
+ .auto .strip .hit{min-height:48px;font-size:13px;padding:6px 3px}
+ .auto .strip .hit small{font-size:12px}
+ .auto .rank{gap:7px 14px}
+ .auto .refreshRank{min-height:44px}
+ .auto .wear .detail>small,.auto .planrow .gemName,.auto .gapHole{font-size:13px}
+ .auto .planrow{grid-template-columns:minmax(0,1fr) 42px;gap:2px;padding-block:8px}
+ .auto .keyrow{display:none}
+ .auto .fitted{grid-row:2;grid-column:1/3;padding-left:38px}
+ .auto .ban{grid-row:1;grid-column:2;width:42px;height:44px}
+ .auto .ban svg.lucide{width:18px;height:18px}
+ .auto:has(.searchRail) .blankResults{min-height:270px}
+ .auto .resultTools .turn input{width:114px;padding-inline:7px}
+ .auto .resultTools{gap:3px 7px;padding-block:5px 0}
+ .auto .resultTools .turn{max-width:100%}
+ .auto .resultTools .turn:first-child span{min-width:0;max-width:100%}
+ .auto .outTitle{padding-block:10px;gap:5px}
+}
+@media (max-width:759px){
+ :root{--nav:calc(50px + var(--cut-top));--rail:44px;--dock:calc(60px + var(--cut-bottom));--stuck:calc(var(--nav) + var(--rail) + 6px);scroll-padding-bottom:calc(var(--dock) + 10px)}
+ :root.typing{--dock:0px}
+ body{padding-bottom:var(--dock);min-height:100svh;-webkit-text-size-adjust:100%}
+ .top .wrap{flex-wrap:nowrap}
+ .top .brand{font-size:17px;gap:8px}
+ .top .brand span{font-size:11px}
+ .top .utilities svg.lucide{width:18px;height:18px}
+ .top .utilities span{display:block;font-size:12px}
+ .top .utilities>*{gap:4px;padding-inline:5px}
+ .top nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;inset:auto 0 0;z-index:18;gap:0;margin:0;padding:0 var(--cut-x) var(--cut-bottom);background:#fffef9;border-top:1px solid #ccd8cd;box-shadow:0 -3px 12px #0d392c0f;height:var(--dock)}
+ .typing .top nav{display:none}
+ .top nav button{display:flex;flex-direction:column;gap:3px;color:#53655c;min-width:0;font-size:12px;line-height:1.35;font-weight:500}
+ .top nav button svg.lucide{display:block;width:21px;height:21px}
+ .top nav button.active{background:#edf5eb;color:#0b694f;font-weight:700}
+ .top nav button.active:after{inset:0 22% auto;height:3px;border-radius:0 0 6px 6px;background:var(--teal)}
+ .toast{bottom:calc(var(--dock) + 10px);width:max-content;max-width:92vw;font-size:13px;line-height:1.5;padding:10px 14px;text-align:center}
+ .warning{margin-block:10px}
+ .miniresult{padding-inline:max(10px,var(--cut-x));gap:6px;border-bottom:1px solid #e3eade}
+ .miniresult button{font-size:13px;min-height:44px;gap:4px}
+ .miniresult .toStats{border-left:1px solid #d9e2d6;padding-left:9px;min-height:22px;position:relative}
+ .miniresult .toStats:after{content:'';position:absolute;inset:-11px 0}
+ .miniresult span{min-width:0;text-overflow:ellipsis}
+ .miniresult .push{min-width:48px}
+ .miniresult svg.lucide{width:16px;height:16px}
+ .project{margin:10px 0 12px;padding:12px;gap:10px}
+ .auto .project .baseWeapon{max-width:65%;min-height:43px}
+ .titlebox .title{min-height:32px}
+ .titlebox .title h1{font-size:20px;min-width:0}
+ .actions .examples,.actions .gold,.actions .glass{min-height:42px;gap:5px;padding-inline:10px;font-size:13px}
+ .actions .glass{width:42px;padding:0}
+ .actions .examples svg.lucide,.actions .gold svg.lucide,.actions .glass svg.lucide{width:17px;height:17px}
+ .equipment>header.flex{height:56px}
+ .equipment .tabs{padding:2px}
+ .equipment .tabs button{min-height:37px;padding:4px 9px}
+ .equipment .link,.equipment select,.pagebody .link,.pagebody .primary,.pagebody .outline,.point,.traceuse{min-height:42px}
+ .gearlegend,.equipment .equiprow{grid-template-columns:minmax(0,1fr) 76px;--pad:11px;--gaps:6px}
+ .gearlegend{height:30px;font-size:12px}
+ .equiprow .gearname b{font-size:15px}
+ .equiprow .gearname small,.equiprow .sub{font-size:12px}
+ .equiprow .plate{height:42px;width:40px}
+ .equiprow .plate .badge{width:31px}
+ .equiprow .equip{gap:8px;padding-block:0}
+ .equiprow .quick{font-size:14px}
+ .equipment .sockets{grid-column:1/3;justify-self:end;grid-template-rows:48px;max-width:none;width:calc((100% + 6px) * var(--cells) / 3 - 6px);margin:0;gap:6px}
+ .equipment .sockets .loaded{display:flex;align-items:center}
+ .equipment .sockets .replace{height:100%;min-width:0;flex:1;padding:2px 4px;gap:2px}
+ .equipment .sockets .single .stone{width:18px;margin:0}
+ .equipment .sockets .single .jname{padding:0}
+ .equipment .sockets .jname{font-size:12px;max-width:100%;overflow-wrap:anywhere}
+ .equipment .sockets .eject{width:42px;min-height:44px;position:static}
+ .equipment .sockets .eject:before{content:'';width:1px;height:24px;background:#cedecf}
+ .equipment .sockets .eject svg.lucide{height:17px;width:17px}
+ .equipment .sockets .socket svg{width:24px;height:24px}
+ .equipment .noslots{grid-column:1/3;justify-self:end;margin:0;color:#778379}
+ .equipment .insert:not(:empty){padding:0 4px 5px}
+ .equipment .pin .collapse{display:flex;min-height:42px;width:42px}
+ .equipment .pin header{min-height:48px;height:auto}
+ .equipment .pin .dest{font-size:12px;max-width:52%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+ .equipment .pin .filters{column-gap:6px}
+ .picker .filters .holeFilters button{min-height:40px;min-width:42px;padding:4px 7px;font-size:13px}
+ .picker .choice{min-height:62px}
+ .picker .choice .choose{min-height:60px}
+ .picker .choice .choose b,.picker .choose .detail b{font-size:14px}
+ .picker .choice .sub{font-size:12px;overflow-wrap:anywhere}
+ .picker .more{padding-inline:9px}
+ .equipment .picker .filters .link{font-size:13px}
+ .equipment .uniform{font-size:13px}
+ .equipment .uniform select{max-width:85px}
+ .equipment footer{gap:8px;flex-wrap:wrap}
+ .editor .pair select,.editor label,.pagebody .record .detail,.pagebody .tools .search{min-width:0}
+ .editorpanel footer small{flex-basis:100%}
+ .editorpanel footer button{padding:0 8px}
+ .editorpanel footer{gap:6px}
+ .inventory .record,.library .record{gap:4px;padding:10px}
+ .pagebody .record .outline{padding-inline:8px}
+ .pagebody .record .detail b{font-size:14px}
+ .pagebody .record .sub{font-size:12px}
+ .pagebody .library .tools{flex-wrap:wrap}
+ .pagebody .library .search{flex:1 1 210px}
+ .pagebody .library .tools .primary{margin-left:auto}
+ .pagebody .inventory .empty{min-height:150px}
+ .pagebody .empty span{max-width:100%}
+ .pagebody .worn .detail{flex:1 1 135px}
+ .pagebody .worn .outline{font-size:13px}
+ .pagebody>.sectionline{gap:6px;flex-wrap:wrap}
+ .editor .pair{gap:7px}
+ .skills .point{min-height:46px}
+ .editor textarea,.pagebody .editor input,.auto .criteria .search input,.picker .search input,.pagebody .search input,.auto .resultTools .turn input,.equipment select,.auto .outputs select,.editor select{font-size:16px;min-height:44px}
+ .pagebody .editor textarea{width:100%;min-height:110px;max-width:100%;resize:vertical}
+ .confirmline{padding:7px 10px;gap:5px}
+ .confirmline button{height:42px}
+ .bottom{min-height:46px;margin-bottom:0}
+}
+@media(min-width:370px) and (max-width:759px){
+ .auto .strip{grid-template-columns:repeat(3,minmax(0,1fr));padding-block:6px 9px}
+ .auto .strip .hit small{font-size:11px;white-space:nowrap}
+ .auto .strip .hit b{font-size:13px}
+ .auto .resultTools .turn input{width:90px;font-size:16px}
+ .auto .resultTools .turn button{min-width:33px}
+ .auto .resultTools .turn{gap:1px}
+}
+@media (max-width:369px){
+ .top .utilities span,.miniresult button svg.lucide,.equipment>header .link svg.lucide,.actions .gold svg.lucide{display:none}
+ .actions .examples,.actions .gold{padding-inline:7px;font-size:12px}
+ .actions .glass{width:40px}
+ .equipment>header.flex{padding-inline:9px}
+ .equipment>header .gap{gap:6px}
+ .equipment .tabs button{padding-inline:5px;font-size:12px}
+ .gearlegend,.equipment .equiprow{--pad:8px}
+ .equipment .sockets .eject{width:36px}
+ .equipment .sockets .single .jname{font-size:11px}
+ .picker .filters .holeFilters button{min-width:38px;padding-inline:4px}
+ .picker .filters .link svg.lucide{display:none}
+ .equipment .pin .dest{font-size:11px}
+ .pagebody .editorpanel footer{padding-inline:9px}
+ .auto .turn{gap:2px}
+ .searchRail button{font-size:12px;padding-inline:3px}
+ .searchRail button svg.lucide{display:none}
+ .auto .project .baseWeapon span+span{display:none}
+ .pagebody>.sectionline h2{font-size:16px}
+}
+@media(max-width:959px) and (max-height:510px) and (orientation:landscape){
+ .top{position:relative}
+ .miniresult,.confirmline,.searchRail,.pin{top:0}
+ :root{scroll-padding-top:calc(var(--rail) + 6px)}
+ .picker,.equipment,.pin{position:static}
+ .top .wrap{min-width:0}
+ .top .brand{font-size:15px}
+ .top .brand span{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}

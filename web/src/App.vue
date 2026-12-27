@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue'
+import {computed,ref,shallowRef,shallowReactive,watch,nextTick,onMounted,onUnmounted} from 'vue'
 import {ScanSearch,Gem,BookMarked,CircleHelp,Pencil,Save,Undo2,Redo2,Trash2,Plus,Search,Download,Upload,Check,SquareStack,ShieldCheck,RotateCcw,BookOpen,FileInput,GripVertical,LayoutPanelLeft,ChevronDown,Layers3,ArrowLeft,RefreshCcw} from 'lucide-vue-next'
 import {slots,parts,label,clone,blank,example,adapt,validate,calculate,capacity,sign,type Fit,type Slot,type Charm,type Gender} from './engine'
 import {db,charmKey,charmText,gear,key,match,readLibrary,treeIndex,type Library} from './data'
@@ -13,7 +13,7 @@ import Overview from './Overview.vue'
 import Sockets from './Sockets.vue'
 import {useColumns} from './columns'
 const {grid,bounds,drag,dragging,nudge,resetWidth}=useColumns()
-const mobile=ref(false),narrow=ref(false),mobileOpen=ref(false)
+const mobile=ref(innerWidth<760),narrow=ref(innerWidth<1080),mobileOpen=ref(false)
 const sections=['board','auto','charms','sets','help']
 const pageNames=['配装台','自动配装','护石库','我的配装','规则说明']
 function route(){
@@ -21,6 +21,13 @@ function route(){
  return sections.includes(page)?page:'board'
 }
 const currentArea=ref(route())
+// The visual viewport may shrink independently of the layout viewport
+// when the software keyboard is open. Do not cover the search field or results.
+function keyboard(){
+ const vv=window.visualViewport
+ const typing=document.activeElement?.matches('input,textarea')
+ document.documentElement.classList.toggle('typing',!!typing&&!!vv&&vv.height<innerHeight*.78&&vv.scale===1)
+}
 const resize=()=>{
  mobile.value=window.innerWidth<760
  narrow.value=window.innerWidth<1080
@@ -48,10 +55,16 @@ onMounted(()=>{
  updatePage()
  window.addEventListener('hashchange',routeChanged)
  window.addEventListener('resize',resize)
+ window.visualViewport?.addEventListener('resize',keyboard)
+ document.addEventListener('focusin',keyboard)
+ document.addEventListener('focusout',keyboard)
 })
 onUnmounted(()=>{
  window.removeEventListener('hashchange',routeChanged)
  window.removeEventListener('resize',resize)
+ window.visualViewport?.removeEventListener('resize',keyboard)
+ document.removeEventListener('focusin',keyboard)
+ document.removeEventListener('focusout',keyboard)
 })
 function scroll(id:string){
  nextTick(()=>document.getElementById(id)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'}))
@@ -72,12 +85,16 @@ function initial():Library{
  catch{blocked=true;warning.value='本地数据不可读。原记录已保留，本次操作请导出备份。'}
  return {version:2,charms:[],sets:[],draft:example(db,0)}
 }
-const lib=ref<Library>(initial()),f=computed(()=>lib.value.draft)
-watch(lib,x=>{
+// Fits and library entries are replaced as whole records. A socket change
+// should not traverse and serialize every saved set and charm again.
+const lib=shallowRef(shallowReactive(initial())),f=computed(()=>lib.value.draft)
+const charmJSON=computed(()=>JSON.stringify(lib.value.charms))
+const setJSON=computed(()=>JSON.stringify(lib.value.sets))
+watch(()=>[lib.value.draft,lib.value.charms,lib.value.sets],()=>{
  if(blocked)return
- try{localStorage.setItem(key,JSON.stringify(x));warning.value=''}
+ try{localStorage.setItem(key,'{"version":2,"charms":'+charmJSON.value+',"sets":'+setJSON.value+',"draft":'+JSON.stringify(f.value)+'}');warning.value=''}
  catch{warning.value='浏览器无法保存，请在离开前导出备份。'}
-},{deep:true})
+})
 const result=computed(()=>calculate(db,f.value))
 const past=ref<Fit[]>([])
 
@@ -156,7 +173,10 @@ function apply(next:Fit,fromJewel:boolean){
      gem.value=next.jewels[s].length
      nextTick(()=>{socket.value=-1})
    }
-   if(!fromJewel&&mobile.value)mobileOpen.value=false
+   if(mobile.value&&(!fromJewel||!result.value.free[s])){
+    mobileOpen.value=false
+    scroll('row-'+s)
+   }
  })
 }
 function remove(s:Slot,index:number){
@@ -219,8 +239,7 @@ function save(){
  const x=clone(f.value)
  const i=lib.value.sets.findIndex(a=>a.name===x.name)
  const write=()=>{
-  if(i>=0)lib.value.sets[i]=x
-  else lib.value.sets.unshift(x)
+  lib.value.sets=i>=0?lib.value.sets.map((v,k)=>i===k?x:v):[x,...lib.value.sets]
   setQuery.value='';toast('已保存「'+x.name+'」')
  }
  if(i>=0)ask('将覆盖已存配装「'+x.name+'」。可以先改名再另存。',write)
@@ -241,8 +260,8 @@ function saveCharm(c:Charm,equip:boolean,store:boolean){
  const id=editId.value
  if(store&&same!==-1&&same!==id&&(!equip||id>=0)){issue.value='库中已有相同的护石。';return}
  const finish=()=>{
-  if(store&&id>=0)lib.value.charms[id]=clone(c)
-  else if(store&&same<0)lib.value.charms.unshift(clone(c))
+  if(store&&id>=0)lib.value.charms=lib.value.charms.map((item,i)=>i===id?clone(c):item)
+  else if(store&&same<0)lib.value.charms=[clone(c),...lib.value.charms]
   if(store){edit(null,-1,false);query.value=''}
   if(equip){slot.value='charm';gem.value=undefined;mobileOpen.value=false;go('board')}
   toast(equip?'已装备护石':'护石已保存')
@@ -252,14 +271,14 @@ function saveCharm(c:Charm,equip:boolean,store:boolean){
 }
 function discard(i:number,isCharm:boolean){
  cancel()
- const list=isCharm?lib.value.charms:lib.value.sets
  ask('删除「'+(isCharm?charmText(lib.value.charms[i]):lib.value.sets[i].name)+'」？当前穿戴不受影响。',()=>{
-  list.splice(i,1)
+  if(isCharm)lib.value.charms=lib.value.charms.filter((_,k)=>i!==k)
+  else lib.value.sets=lib.value.sets.filter((_,k)=>i!==k)
   if(isCharm){if(i===editId.value)edit(null,-1,false);else if(i<editId.value)editId.value--}
  })
 }
 function merge(items:Charm[]){
- cancel();lib.value.charms.push(...clone(items))
+ cancel();lib.value.charms=[...lib.value.charms,...clone(items)]
  query.value='';importOpen.value=false;toast('新增 '+items.length+' 颗护石')
 }
 function toggleImport(){importOpen.value=!importOpen.value;if(importOpen.value)scroll('importer')}
@@ -276,31 +295,45 @@ async function restore(e:Event){
   if(file.size>8_000_000)throw Error('备份超过 8 MB')
   const data=readLibrary(await file.text())
   ask('将用备份中的 '+data.charms.length+' 颗护石、'+data.sets.length+' 套配装和草稿覆盖当前数据。',()=>{
-   blocked=false;past.value=[];redo.value=[];lib.value=data;query.value='';setQuery.value=''
+   blocked=false;past.value=[];redo.value=[];lib.value=shallowReactive(data);query.value='';setQuery.value=''
    importOpen.value=false;edit(null,-1,false);idle();toast('已恢复备份')
   })
  }catch(err){toast('无法恢复，未改变当前数据。'+(err instanceof Error?err.message:''))}
 }
-const inventory=computed(()=>lib.value.charms.map((item,i)=>({item,i})).filter(({item})=>match([db.charms[item.grade].name,charmText(item),...item.skills.map(x=>treeIndex[x[0]])].join('|'),query.value)))
-const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,item)})).filter(({r,item})=>match([item.name,db.types[item.type].name,...Object.values(r.effects).map(x=>treeIndex[x.tree])].join('|'),setQuery.value)))
-
+const charmsShown=ref(24),setsShown=ref(24)
+watch(query,()=>charmsShown.value=24)
+watch(setQuery,()=>setsShown.value=24)
+const inventory=computed(()=>lib.value.charms.map((item,i)=>({item,i})).filter(({item})=>!query.value.trim()||match([db.charms[item.grade].name,charmText(item),...item.skills.map(x=>treeIndex[x[0]])].join('|'),query.value)))
+const summaryCache=new WeakMap<Fit,ReturnType<typeof calculate>>()
+function summary(item:Fit){
+ let r=summaryCache.get(item)
+ if(!r){r=calculate(db,item);summaryCache.set(item,r)}
+ return r
+}
+const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i})).filter(({item})=>{
+ if(!setQuery.value.trim())return true
+ const r=summary(item)
+ return match([item.name,db.types[item.type].name,...Object.values(r.effects).map(x=>treeIndex[x.tree])].join('|'),setQuery.value)
+}))
+const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...row,r:summary(row.item)})))
 </script>
 <template>
 <header class="top">
  <div class="wrap flex">
   <div class="brand"><Badge part="crest"/>猎装工坊<span>MHGU</span></div>
-  <nav>
+  <nav aria-label="功能页面">
    <button v-for="(section,i) in sections" :key="section" :class="{active:section===currentArea}" :aria-current="section===currentArea?'page':undefined" @click="go(section)">
     <component :is="[LayoutPanelLeft,ScanSearch,Gem,BookMarked,CircleHelp][i]"/>{{pageNames[i]}}
    </button>
   </nav>
   <div class="utilities"><button @click="backup" aria-label="导出备份" title="导出备份"><Download/><span>导出备份</span></button>
-  <label title="恢复备份"><Upload/><span>恢复备份</span><input type="file" accept=".json" hidden @change="restore"></label></div>
+  <label title="恢复备份" aria-label="恢复备份"><Upload/><span>恢复备份</span><input type="file" aria-label="恢复备份" accept=".json" hidden @change="restore"></label></div>
  </div>
 </header>
 <div class="confirmline" v-if="pending" role="alert"><span>{{pending.text}}</span><button class="outline" @click="cancel">取消</button><button class="primary" @click="approve">确认</button></div>
 <div class="miniresult" v-if="narrow&&!pending&&currentArea==='board'">
- <button @click="scroll('totals')"><Layers3/>已发动 {{Object.keys(result.active).length}} 项 · 余 {{result.left}} 孔</button>
+ <button class="toGear" v-if="mobile" @click="scroll(mobileOpen?'row-'+slot:'desk')"><ShieldCheck/>装备</button>
+ <button class="toStats" @click="scroll('totals')"><Layers3/>已发动 {{Object.keys(result.active).length}} 项 · 余 {{result.left}} 孔</button>
  <span v-if="changeInfo">{{changeInfo}}</span><button class="push" @click="history(false)" :disabled="!past.length"><Undo2/>撤销</button>
 </div>
 <main class="wrap" :class="'page-'+currentArea" :data-page="currentArea" @keydown.esc="cancel">
@@ -361,7 +394,7 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
  <div v-for="i in [1,2]" role="separator" :aria-label="i===1?'调整装备栏宽度':'调整技能栏宽度'" aria-orientation="vertical" :aria-valuenow="bounds[i-1]" tabindex="0" :class="'grip grip'+i" title="左右拖动调宽 · 双击复位" @pointerdown="drag($event,i)" @keydown.left.prevent="nudge(i,-16)" @keydown.right.prevent="nudge(i,16)" @keydown.home.prevent="resetWidth" @dblclick="resetWidth"><GripVertical/></div>
  <div id="catalog" style="display:contents"></div>
  <Teleport defer :to="mobile?'#after-'+slot:'#catalog'">
-  <Picker v-show="!mobile||mobileOpen" :fit="f" :charms="lib.charms" :slot="slot" :gem="target" :free="result.free[slot]" :filter="findSkill" :focus-id="focusId" @apply="apply" @preview="preview=$event" @edit="edit($event)" @close="mobileOpen=false;preview=null" @library="go('charms')"/>
+  <Picker v-show="!mobile||mobileOpen" :fit="f" :charms="lib.charms" :slot="slot" :gem="target" :free="result.free[slot]" :filter="findSkill" :focus-id="focusId" @apply="apply" @preview="preview=$event" @edit="edit($event)" @close="mobileOpen=false;preview=null;scroll('row-'+slot)" @library="go('charms')"/>
  </Teleport>
  <Overview :r="result" :fit="f" :forecast="forecast" @filter="findJewels"/>
  </div>
@@ -388,14 +421,15 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
   <section class="panel inventory">
    <header class="flex"><h2>已收藏</h2><small>{{inventory.length}} / {{lib.charms.length}}</small></header>
    <div class="tools flex gap">
-    <label class="search"><Search/><input type="search" v-model="query" placeholder="按护石名称或技能筛选"></label>
+    <label class="search"><Search/><input type="search" v-model="query" aria-label="搜索护石库" placeholder="按护石名称或技能筛选"></label>
    </div>
-   <article v-for="{item,i} in inventory" :key="i" class="flex record">
+   <article v-for="{item,i} in inventory.slice(0,charmsShown)" :key="i" class="flex record">
     <span class="plate charm"><Badge part="charm"/></span><div class="detail"><b>{{charmText(item)}}</b><small class="sub">{{db.charms[item.grade].name}} · {{item.slots}} 孔</small></div>
     <button class="icon" @click="edit(item,i)" aria-label="编辑护石"><Pencil/></button>
     <button class="icon danger" @click="discard(i,true)" aria-label="删除护石"><Trash2/></button>
     <button class="outline" @click="saveCharm(item,true,false)">装备</button>
    </article>
+   <button class="more" v-if="charmsShown<inventory.length" @click="charmsShown+=24">再显示 {{Math.min(24,inventory.length-charmsShown)}} 颗护石 · 还有 {{inventory.length-charmsShown}} 颗</button>
    <div class="empty" v-if="!inventory.length">
     <Badge part="charm"/><b>{{query?'没有匹配的护石':'还没有收藏的护石'}}</b>
     <span v-if="!query">手动录入或批量导入，也可以保存当前穿戴的护石。</span>
@@ -410,14 +444,15 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
  <div class="sectionline flex" id="sets"><h2><BookMarked/>我的配装 <small>{{lib.sets.length}} 套</small></h2><button class="link" @click="go('board')"><ArrowLeft/>返回配装台</button></div>
  <section class="panel library">
   <div class="tools flex gap">
-   <label class="search"><Search/><input type="search" v-model="setQuery" placeholder="搜索配装、武器种类或发动技能"></label>
+   <label class="search"><Search/><input type="search" v-model="setQuery" aria-label="搜索我的配装" placeholder="搜索配装、武器种类或发动技能"></label>
    <button class="primary" @click="save"><Save/>保存当前配装</button>
   </div>
-  <article v-for="{item,i,r} in saved" :key="i" class="flex record">
+  <article v-for="{item,i,r} in shownSets" :key="i" class="flex record">
    <span class="plate"><SquareStack/></span><div class="detail"><b>{{item.name}}</b><small class="sub">{{db.types[item.type].name}} · 防御 {{r.defense}} · {{Object.values(r.active).map(x=>x.name).join('、')||'未发动技能'}}</small></div>
    <button class="icon danger" @click="discard(i,false)" aria-label="删除配装"><Trash2/></button>
    <button class="outline" @click="replace(item,true)">载入</button>
   </article>
+  <button class="more" v-if="setsShown<saved.length" @click="setsShown+=24">再显示 {{Math.min(24,saved.length-setsShown)}} 套 · 还有 {{saved.length-setsShown}} 套</button>
   <p class="empty" v-if="!saved.length">{{setQuery?'没有匹配的配装':'还未保存配装。保存后可随时载入装备、珠子和护石。'}}</p>
   <h3 class="examplesTitle">示例配装</h3><div class="demogrid">
    <button class="choose demo" v-for="(x,i) in examples" @click="replace(x,true)"><Badge :part="(['head','chest','arms','legs'] as const)[i]"/><span class="detail"><b>{{x.name}}</b><small class="sub">{{captions[i]}}</small></span></button>
@@ -438,7 +473,7 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
 <article><b>数据边界</b><p>基础面板只合计装备本身，不推算战斗伤害与条件增益。效果列表展示已发动和复合包含的技能，不按武器过滤。护石库可导出本机全量备份，不校验整颗护石的随机生成条件。数据来自 M01 社区资料库。</p></article>
  </section>
  </section>
- <div class="bottom"><Badge part="crest"/>MHGU　·　猎装工坊　/　v0.3.1</div>
+ <div class="bottom"><Badge part="crest"/>MHGU　·　猎装工坊　/　v0.4.0</div>
 </main>
 <div class="toast" role="status" v-if="note">{{note}}</div>
 </template>

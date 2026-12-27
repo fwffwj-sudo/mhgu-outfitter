@@ -1,0 +1,115 @@
+{
+  "release": "M03.1",
+  "edge": "159.0.4402.78",
+  "bytes": 3309185,
+  "viewport": "390x844",
+  "deviceScaleFactor": 2,
+  "cpuThrottle": 4,
+  "repetitions": 3,
+  "measurements": {
+    "startMs": [
+      1135,
+      835,
+      933
+    ],
+    "startLargeMs": [
+      470,
+      514,
+      476
+    ],
+    "pickMs": [
+      51,
+      73,
+      57
+    ],
+    "insertMs": [
+      172,
+      180,
+      153
+    ],
+    "inventoryMs": [
+      870,
+      831,
+      720
+    ],
+    "charmsMounted": [
+      1000,
+      1000,
+      1000
+    ],
+    "inventoryFilterMs": [
+      162,
+      133,
+      120
+    ],
+    "savedMs": [
+      256,
+      213,
+      197
+    ],
+    "savedMounted": [
+      200,
+      200,
+      200
+    ],
+    "autoMs": [
+      162,
+      138,
+      134
+    ],
+    "selectCharmsMs": [
+      336,
+      234,
+      230
+    ],
+    "choicesMounted": [
+      1000,
+      1000,
+      1000
+    ],
+    "firstResultMs": [
+      217,
+      182,
+      168
+    ],
+    "completeMs": [
+      1392,
+      1234,
+      1207
+    ],
+    "maxFrameGapMs": [
+      115,
+      88,
+      80
+    ],
+    "hits": [
+      "34083805759",
+      "34083805759",
+      "34083805759"
+    ],
+    "pageHeapMB": [
+      20.5,
+      20.5,
+      20.5
+    ]
+  },
+  "median": {
+    "startMs": 933,
+    "startLargeMs": 476,
+    "pickMs": 57,
+    "insertMs": 172,
+    "inventoryMs": 831,
+    "charmsMounted": 1000,
+    "inventoryFilterMs": 133,
+    "savedMs": 213,
+    "savedMounted": 200,
+    "autoMs": 138,
+    "selectCharmsMs": 234,
+    "choicesMounted": 1000,
+    "firstResultMs": 182,
+    "completeMs": 1234,
+    "maxFrameGapMs": 88,
+    "hits": "34083805759",
+    "pageHeapMB": 20.5
+  }
+}

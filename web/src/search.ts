@@ -513,6 +513,10 @@ function* enumerate(db:Catalog,q:Query,rank:Ranked,progress:Progress){
    for(let p=4;p>=0;p--)a[p]=a[p+1]+mult[p+1]*Math.max(...groups[p].map(g=>val(g.items[0],t)))
    return a
   })
+  // Fixed-width keys avoid retaining a chain of one string per skill in
+  // every memoized state. Shape uses two bytes, point zero is encoded as 128.
+  // Reserve zero for a tree which cannot possibly reach its activation gate.
+  const codes=Array<number>(dim+4)
   const memo=Array.from({length:6},()=>new Map<string,Node|null>())
   const intern=Array.from({length:6},()=>new Map<string,Node>())
   const ends=new Map<number,Node>()
@@ -529,19 +533,20 @@ function* enumerate(db:Catalog,q:Query,rank:Ranked,progress:Progress){
   // Only the multiset of socket capacities matters for interchangeable pieces.
   // The copied chest and the charm retain their own multipliers.
   function* visit(depth:number,space:number,se:number,bo:number,shape:number):Generator<void,Node|null>{
-   progress.nodes++
-   if(++work>=2048){work=0;yield}
-   if(!feasible(depth,space))return null
+
    if(se+gates[0][depth]<gate1)se=-100
    if(bo+gates[1][depth]+plus<gate2)bo=-100
    if((frame.secret&&se<0)||(frame.double&&bo<0))return null
    if(depth===5&&((se>=gate1)!==frame.secret||(bo+plus>=gate2)!==frame.double))return null
-   let key=shape+'|'+se+','+bo
+   codes[0]=shape&255;codes[1]=shape>>>8;codes[2]=se+128;codes[3]=bo+128
    for(let i=0;i<dim;i++){
     // A tree without jewels which can no longer activate is irrelevant to
     // every continuation. Canonicalize it before hitting the suffix cache.
-    key+=!mutable[i]&&total[i]+suffix[depth][i]+plus<need[i]?',x':','+total[i]
+    const v=total[i]+128
+    if(v<=0||v>65535)throw Error('超出当前技能点数的编码范围')
+    codes[i+4]=!mutable[i]&&total[i]+suffix[depth][i]+plus<need[i]?0:v
    }
+   const key=String.fromCharCode(...codes)
    const cache=memo[depth]
    const saved=cache.get(key)
    if(saved!==undefined)return saved
@@ -562,7 +567,11 @@ function* enumerate(db:Catalog,q:Query,rank:Ranked,progress:Progress){
       total[i]+=group.values[i];extra[i]+=scale*data.best[i][group.holes]
      }
      const code=scale===1?1<<(3*group.holes):4096*(group.holes+1)
-     const child=yield* visit(depth+1,space+scale*group.holes,se+scale*val(p,secret),bo+scale*val(p,boost),shape+code)
+     const available=space+scale*group.holes
+     progress.nodes++
+     if(++work>=2048){work=0;yield}
+     const child=feasible(depth+1,available)?
+      yield* visit(depth+1,available,se+scale*val(p,secret),bo+scale*val(p,boost),shape+code):null
      for(let i=0;i<dim;i++){
       total[i]-=group.values[i];extra[i]-=scale*data.best[i][group.holes]
      }
@@ -596,7 +605,8 @@ function* enumerate(db:Catalog,q:Query,rank:Ranked,progress:Progress){
     total[i]=mult[6]*candidate.values[i]
     extra[i]=data.best[i][weaponSlots]+mult[6]*data.best[i][charm?.slots??0]
    }
-   yield* visit(0,weaponSlots+mult[6]*(charm?.slots??0),0,0,0)
+   const initialSpace=weaponSlots+mult[6]*(charm?.slots??0)
+   if(feasible(0,initialSpace))yield* visit(0,initialSpace,0,0,0)
    for(const m of intern){
     for(const node of m.values())node.byLeft=empty
     m.clear()

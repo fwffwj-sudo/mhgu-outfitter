@@ -1,0 +1,131 @@
+{
+  "release": "M04",
+  "edge": "159.0.4402.78",
+  "bytes": 3324620,
+  "viewport": "390x844",
+  "deviceScaleFactor": 2,
+  "cpuThrottle": 4,
+  "repetitions": 3,
+  "measurements": {
+    "startMs": [
+      796,
+      748,
+      739
+    ],
+    "startLargeMs": [
+      372,
+      362,
+      383
+    ],
+    "pickMs": [
+      69,
+      68,
+      73
+    ],
+    "insertMs": [
+      55,
+      56,
+      63
+    ],
+    "inventoryMs": [
+      120,
+      107,
+      111
+    ],
+    "charmsMounted": [
+      24,
+      24,
+      24
+    ],
+    "inventoryFilterMs": [
+      38,
+      36,
+      35
+    ],
+    "savedMs": [
+      86,
+      71,
+      88
+    ],
+    "savedMounted": [
+      24,
+      24,
+      24
+    ],
+    "autoMs": [
+      114,
+      109,
+      118
+    ],
+    "selectCharmsMs": [
+      162,
+      20,
+      22
+    ],
+    "choicesMounted": [
+      24,
+      24,
+      24
+    ],
+    "firstResultMs": [
+      108,
+      98,
+      109
+    ],
+    "completeMs": [
+      1104,
+      1112,
+      1101
+    ],
+    "maxFrameGapMs": [
+      60,
+      42,
+      47
+    ],
+    "hits": [
+      "34083805759",
+      "34083805759",
+      "34083805759"
+    ],
+    "pageHeapMB": [
+      14.8,
+      14.8,
+      14.8
+    ]
+  },
+  "median": {
+    "startMs": 748,
+    "startLargeMs": 372,
+    "pickMs": 69,
+    "insertMs": 56,
+    "inventoryMs": 111,
+    "charmsMounted": 24,
+    "inventoryFilterMs": 36,
+    "savedMs": 86,
+    "savedMounted": 24,
+    "autoMs": 114,
+    "selectCharmsMs": 22,
+    "choicesMounted": 24,
+    "firstResultMs": 108,
+    "completeMs": 1104,
+    "maxFrameGapMs": 47,
+    "hits": "34083805759",
+    "pageHeapMB": 14.8
+  },
+  "stress": {
+    "node": "v24.15.0",
+    "ms": 19400,
+    "count": "22685074320",
+    "startMB": 50,
+    "peakMB": 331,
+    "retainedMB": 112,
+    "pagesMs": [
+      4,
+      155,
+      2,
+      1,
+      74,
+      1
+    ]
+  }
+}
