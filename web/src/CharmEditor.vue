@@ -2,9 +2,8 @@
 import {ref,computed} from 'vue'
 import {clone,sign,validateCharm,type Charm,type Pair} from './engine'
 import {db,treeIndex,match} from './data'
-import Modal from './Modal.vue'
 import {Search} from 'lucide-vue-next'
-const props=defineProps<{charm:Charm|null;inFit:boolean;editing:boolean}>()
+const props=defineProps<{charm:Charm|null;editing:boolean;issue:string}>()
 const emit=defineEmits<{close:[];save:[Charm,boolean,boolean]}>()
 const c=ref<Charm>(props.charm?clone(props.charm):{grade:10,skills:[[0,0]],slots:3})
 const filters=ref(['',''])
@@ -34,7 +33,8 @@ const issue=computed(()=>{
  catch{return !c.value.skills[0][0]?'请选择第一技能':'请检查点数范围和重复技能'}
 })
 </script>
-<template><Modal :title="charm?'编辑护石':'添加护石'" @close="emit('close')">
+<template><section id="editor" class="panel editorpanel">
+<header class="flex"><h2>{{editing?'修改库中护石':charm?'编辑穿戴中的护石':'录入护石'}}</h2><button class="link" @click="emit('close')">重置</button></header>
 <div class="editor">
  <div class="pair">
  <label>护石种类<select aria-label="护石种类" v-model="c.grade" @change="resetGrade"><option v-for="g in db.charms" :value="g.id">{{g.name}}</option></select></label>
@@ -53,7 +53,8 @@ const issue=computed(()=>{
  </section>
  <small>仅校验种类、孔数和各位置的点数范围，不能保证随机生成该组合。换种类时会修正越界项。装备与库中记录独立保存。</small>
 </div>
-<footer class="flex gap"><small v-if="issue">{{issue}}</small>
-<button v-if="inFit&&charm" class="link push" :disabled="!!issue" @click="emit('save',c,true,false)">仅装备</button>
-<button class="primary" :class="{push:!inFit||!charm}" :disabled="!!issue" @click="emit('save',c,inFit,true)">{{inFit?'存入库并装备':editing?'保存修改':'存入护石库'}}</button>
-</footer></Modal></template>
+<footer class="flex gap"><small :class="{danger:props.issue}">{{props.issue||issue}}</small>
+<button v-if="!editing" class="link push" :disabled="!!issue" @click="emit('save',c,true,false)">仅装备</button>
+<button class="primary" :class="{push:editing}" :disabled="!!issue" @click="emit('save',c,false,true)">{{editing?'保存修改':'存入护石库'}}</button>
+<button class="outline" v-if="!editing" :disabled="!!issue" @click="emit('save',c,true,true)">存入库并装备</button>
+</footer></section></template>

@@ -3,10 +3,9 @@ import {computed,ref} from 'vue'
 import {FileUp} from 'lucide-vue-next'
 import {type Charm,type Pair,validateCharm} from './engine'
 import {charmKey,db,norm} from './data'
-import Modal from './Modal.vue'
 const props=defineProps<{charms:Charm[]}>()
 const emit=defineEmits<{close:[];merge:[Charm[]]}>()
-const text=ref(''),sample='天之护石,3,弱特,4,达人,6\n龙之护石,2,痛击,3'
+const failure=ref(''),text=ref(''),sample='天之护石,3,弱特,4,达人,6\n龙之护石,2,痛击,3'
 const names=new Map<string,Set<number>>()
 for(const t of Object.values(db.trees)){
  for(const term of [t.name,...t.aliases,...t.steps.map(x=>x.name)]){
@@ -56,12 +55,12 @@ async function file(e:Event){
  const input=e.target as HTMLInputElement,f=input.files?.[0]
  input.value=''
  if(!f)return
- if(f.size>250000){alert('请分批导入，每批文件不超过 250 KB');return}
+ failure.value='';if(f.size>250000){failure.value='请分批导入，每批文件不超过 250 KB';return}
  text.value=await f.text()
 }
 </script>
 <template>
-<Modal title="批量导入护石" @close="emit('close')">
+<section id="importer" class="panel"><header class="flex"><h2>批量导入护石</h2></header>
  <div class="editor">
  <p>按下列顺序粘贴表格，每行一颗。用逗号或制表符分隔，第二技能的两列可以省略。</p>
  <b>护石种类，孔数，第一技能，点数，第二技能，点数</b>
@@ -70,10 +69,10 @@ async function file(e:Event){
  <label class="link"><FileUp/>读取 UTF-8 文件<input hidden type="file" accept=".txt,.csv,.tsv" @change="file"></label>
  <button class="link" v-if="!text" @click="text=sample">填入示例</button>
  </div>
- <p v-for="issue in report.errors.slice(0,6)" class="danger">{{issue}}</p>
+ <p class="danger" v-if="failure">{{failure}}</p><p v-for="issue in report.errors.slice(0,6)" class="danger">{{issue}}</p>
  <p v-if="report.errors.length">共 {{report.errors.length}} 行错误，修正后才能导入。</p>
  <p v-else>将新增 {{report.items.length}} 颗，跳过 {{report.duplicates}} 颗重复护石。保留已有配装和护石。</p>
  </div>
  <footer class="flex"><button class="link" @click="emit('close')">取消</button><button class="primary" :disabled="!report.items.length||!!report.errors.length" @click="emit('merge',report.items)">合并到护石库</button></footer>
-</Modal>
+</section>
 </template>
