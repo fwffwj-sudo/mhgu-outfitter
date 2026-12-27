@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import {computed,ref,watch,nextTick,onMounted,onUnmounted} from 'vue'
-import {Gem,BookMarked,CircleHelp,Pencil,Save,Undo2,Redo2,Trash2,Plus,Search,Download,Upload,Check,SquareStack,ShieldCheck,RotateCcw,BookOpen,FileInput,GripVertical,LayoutPanelLeft,ChevronDown,Layers3,ArrowLeft,RefreshCcw} from 'lucide-vue-next'
+import {ScanSearch,Gem,BookMarked,CircleHelp,Pencil,Save,Undo2,Redo2,Trash2,Plus,Search,Download,Upload,Check,SquareStack,ShieldCheck,RotateCcw,BookOpen,FileInput,GripVertical,LayoutPanelLeft,ChevronDown,Layers3,ArrowLeft,RefreshCcw} from 'lucide-vue-next'
 import {slots,parts,label,clone,blank,example,adapt,validate,calculate,capacity,sign,type Fit,type Slot,type Charm,type Gender} from './engine'
 import {db,charmKey,charmText,gear,key,match,readLibrary,treeIndex,type Library} from './data'
+import AutoPage from './AutoPage.vue'
 import Landscape from './Landscape.vue'
 import Badge from './Badge.vue'
 import Picker from './Picker.vue'
@@ -13,8 +14,8 @@ import Sockets from './Sockets.vue'
 import {useColumns} from './columns'
 const {grid,bounds,drag,dragging,nudge,resetWidth}=useColumns()
 const mobile=ref(false),narrow=ref(false),mobileOpen=ref(false)
-const sections=['board','charms','sets','help']
-const pageNames=['配装台','护石库','我的配装','规则说明']
+const sections=['board','auto','charms','sets','help']
+const pageNames=['配装台','自动配装','护石库','我的配装','规则说明']
 function route(){
  const page=location.hash.slice(2)
  return sections.includes(page)?page:'board'
@@ -290,7 +291,7 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
   <div class="brand"><Badge part="crest"/>猎装工坊<span>MHGU</span></div>
   <nav>
    <button v-for="(section,i) in sections" :key="section" :class="{active:section===currentArea}" :aria-current="section===currentArea?'page':undefined" @click="go(section)">
-    <component :is="[LayoutPanelLeft,Gem,BookMarked,CircleHelp][i]"/>{{pageNames[i]}}
+    <component :is="[LayoutPanelLeft,ScanSearch,Gem,BookMarked,CircleHelp][i]"/>{{pageNames[i]}}
    </button>
   </nav>
   <div class="utilities"><button @click="backup" aria-label="导出备份" title="导出备份"><Download/><span>导出备份</span></button>
@@ -369,6 +370,7 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
   <button class="link" @click="resetWidth"><RefreshCcw/>恢复默认布局</button>
  </div>
  </template>
+ <AutoPage v-else-if="currentArea==='auto'" :base="f" :charms="lib.charms" @go="go" @load="x=>replace(x,true)"/>
  <section v-else-if="currentArea==='charms'" class="pagebody">
  <div id="charms" class="sectionline flex">
   <h2><Gem/>护石库 <small>{{lib.charms.length}} 颗</small></h2>
@@ -426,6 +428,8 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
  <section v-else class="pagebody">
  <div class="sectionline flex" id="help"><h2><CircleHelp/>规则说明</h2><button class="link" @click="go('board')"><ArrowLeft/>返回配装台</button></div>
  <section class="panel rules">
+<article><b>自动配装</b><p>按实际效果匹配目标，同技能系更高档也满足。沿用手动页的武器、等级与猎人性别。锁定防具保留当前等级，其余按满级，所有部位重新装珠。默认仅采用护石库中的记录。</p></article>
+<article><b>搜索范围</b><p>按装备和护石组合去重，每组给出一种合法装珠法。珠子可重复使用，不限制素材、珠子库存和任务进度。结果只在已找到的方案内排序。超时、停止或到达数量上限都可能还有其他方案。</p></article>
 <article><b>穿戴与珠孔</b><p>点击部位更换装备。武器决定剑士或射手，头部按单件限制处理。新装备默认满级，可逐件降级。点带加号的空孔，再点候选珠子即可装入。多孔珠的格子会相连。点已装珠子可以替换或卸下，珠孔仅限同一部位使用。</p></article>
 <article><b>技能点数</b><p>正负点相加，达到门槛才发动，同系取达到的最高档。负点也可能发动负面技能。展开技能系可查每项来源和全部门槛。进度条仅表示当前档或首档进度。</p></article>
 <article><b>螳螂套</b><p>秘术达到 10 点，给非零合计各加 2，包括负点和护石强化。护石强化 8 → 10 后，护石原生点及护石上的珠子再算一份。加 2 本身不会翻倍。抵消为零按倍加前合计判断。</p></article>
@@ -434,7 +438,7 @@ const saved=computed(()=>lib.value.sets.map((item,i)=>({item,i,r:calculate(db,it
 <article><b>数据边界</b><p>基础面板只合计装备本身，不推算战斗伤害与条件增益。效果列表展示已发动和复合包含的技能，不按武器过滤。护石库可导出本机全量备份，不校验整颗护石的随机生成条件。数据来自 M01 社区资料库。</p></article>
  </section>
  </section>
- <div class="bottom"><Badge part="crest"/>MHGU　·　猎装工坊　/　v0.2.2</div>
+ <div class="bottom"><Badge part="crest"/>MHGU　·　猎装工坊　/　v0.3.0</div>
 </main>
 <div class="toast" role="status" v-if="note">{{note}}</div>
 </template>

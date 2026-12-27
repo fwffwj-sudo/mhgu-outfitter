@@ -1,7 +1,7 @@
 import raw from './catalog.json?raw'
 import type {Catalog,Charm,Fit,Pair,Part,Tree} from './engine'
 import {sign,validate,validateCharm} from './engine'
-export const db=JSON.parse(raw) as Catalog
+export const db=JSON.parse(raw) as Catalog & {stepNames:Record<number,string[]>}
 export const norm=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[·•・\s【】\[\]]/g,'')
 export const match=(s:string,q:string)=>q.trim().split(/\s+/).every(k=>norm(s).includes(norm(k)))
 export const terms=(t:Tree)=>[t.name,...t.aliases,...t.steps.map(x=>x.name)].join('|')
