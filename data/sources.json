@@ -1,0 +1,122 @@
+{
+  "A": {
+    "repo": "AlexQFMM2/mhgu-xx-se",
+    "ref": "f3cbf7f6c41c01b020922fbb9569d2137572034f",
+    "dir": "data/cn/",
+    "files": [
+      "skills.csv",
+      "active_skills.csv",
+      "equipment_types.csv",
+      "armor_stats.csv",
+      "armor_skill_points.csv",
+      "armor_head.csv",
+      "armor_chest.csv",
+      "armor_arms.csv",
+      "armor_waist.csv",
+      "armor_legs.csv",
+      "decorations.csv",
+      "decoration_skill_points.csv",
+      "weapon_level_slots.csv",
+      "talisman_skill_limits.csv",
+      "talisman_slot_thresholds.csv",
+      "talismans.csv",
+      "weapon_great_sword.csv",
+      "weapon_sword_and_shield.csv",
+      "weapon_hammer.csv",
+      "weapon_lance.csv",
+      "weapon_heavy_bowgun.csv",
+      "weapon_light_bowgun.csv",
+      "weapon_long_sword.csv",
+      "weapon_switch_axe.csv",
+      "weapon_gunlance.csv",
+      "weapon_bow.csv",
+      "weapon_dual_blades.csv",
+      "weapon_hunting_horn.csv",
+      "weapon_insect_glaive.csv",
+      "weapon_charge_blade.csv"
+    ]
+  },
+  "B": {
+    "repo": "ArmoredRaven17/mhgu-set-builder",
+    "ref": "2bd96c9301ba6fe8a15b2054a397f3e9c80cd5b8",
+    "dir": "docs/data/",
+    "files": [
+      "skills.js",
+      "decos.js",
+      "charm.js",
+      "armor.js",
+      "weapons.js",
+      "souls.js",
+      "weapons/great_sword.json",
+      "weapons/sword_and_shield.json",
+      "weapons/hammer.json",
+      "weapons/lance.json",
+      "weapons/heavy_bowgun.json",
+      "weapons/light_bowgun.json",
+      "weapons/long_sword.json",
+      "weapons/switch_axe.json",
+      "weapons/gunlance.json",
+      "weapons/bow.json",
+      "weapons/dual_blades.json",
+      "weapons/hunting_horn.json",
+      "weapons/insect_glaive.json",
+      "weapons/charge_blade.json"
+    ]
+  },
+  "C": {
+    "repo": "xinranhe/MHGU",
+    "ref": "94895e5a4b0e4d07f42b1244bc0c200aab37402b",
+    "dir": "data/",
+    "files": [
+      "gems.json",
+      "skill_activation.json",
+      "equipment.json"
+    ]
+  },
+  "D": {
+    "repo": "AthenaADP/MHGU-ASS",
+    "ref": "ae7f125d1d381278d15908d7ce5b092076423918",
+    "dir": "Run/Data/",
+    "files": [
+      "skills.txt",
+      "Languages/English/skills.txt",
+      "head.txt",
+      "Languages/English/head.txt",
+      "body.txt",
+      "Languages/English/body.txt",
+      "arms.txt",
+      "Languages/English/arms.txt",
+      "waist.txt",
+      "Languages/English/waist.txt",
+      "legs.txt",
+      "Languages/English/legs.txt",
+      "decorations.txt",
+      "Languages/English/decorations.txt",
+      "compound_skills.txt"
+    ]
+  },
+  "E": {
+    "repo": "ArmoredRaven17/MHGU-LookUp",
+    "ref": "c8717077a93e8a6a8b540067b77ebaa3980692bc",
+    "dir": "public/data/",
+    "files": [
+      "armor.json",
+      "decorations.json",
+      "skills.json",
+      "weapons/w00.json",
+      "weapons/w07.json",
+      "weapons/w01.json",
+      "weapons/w11.json",
+      "weapons/w02.json",
+      "weapons/w12.json",
+      "weapons/w03.json",
+      "weapons/w09.json",
+      "weapons/w08.json",
+      "weapons/w14.json",
+      "weapons/w13.json",
+      "weapons/w06.json",
+      "weapons/w04.json",
+      "weapons/w10.json"
+    ]
+  }
+}
