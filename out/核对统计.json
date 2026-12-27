@@ -1,0 +1,55 @@
+{
+  "counts": {
+    "armor": 5677,
+    "armor_alias": 28217,
+    "armor_level": 51580,
+    "armor_point": 14159,
+    "armor_stage": 5977,
+    "audit": 764,
+    "jewel": 242,
+    "jewel_point": 424,
+    "skill": 326,
+    "skill_alias": 2145,
+    "skill_grant": 168,
+    "skill_rule": 7,
+    "skill_tree": 205,
+    "source": 5,
+    "source_file": 85,
+    "talisman": 10,
+    "talisman_range": 2050,
+    "talisman_slot": 80,
+    "weapon": 1585,
+    "weapon_level": 10877,
+    "weapon_type": 14,
+    "web_check": 5
+  },
+  "decisions": {
+    "D 属性冲突": 7,
+    "占位武器": 7,
+    "占位珠": 20,
+    "双会心": 42,
+    "发动名修订": 26,
+    "同款进度提示": 10,
+    "名称误配进度": 4,
+    "性别冲突": 58,
+    "稀有度与译名": 2,
+    "补同名女性部件": 40,
+    "进度按属性匹配": 40,
+    "防具等级上限": 354,
+    "非 GU 候选防具": 154
+  },
+  "progress": {
+    "D-name": 5447,
+    "D-paired": 10,
+    "D-stage": 180,
+    "D-stats": 40
+  },
+  "thresholds": {
+    "-20": 5,
+    "-15": 13,
+    "-10": 48,
+    "10": 204,
+    "15": 50,
+    "20": 6
+  }
+}

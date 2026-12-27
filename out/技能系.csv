@@ -1,0 +1,206 @@
+﻿编号,中文名,英文名,日文名,类型
+1,毒,Poison,毒,普通点数
+2,麻痹,Paralysis,麻痺,普通点数
+3,睡眠,Sleep,睡眠,普通点数
+4,昏厥,Stun,気絶,普通点数
+5,听觉保护,Hearing,聴覚保護,普通点数
+6,风压,Wind Res,風圧,普通点数
+7,耐震,Tremor Res,耐震,普通点数
+8,雪人,Bind Res,だるま,普通点数
+9,耐暑,Heat Res,耐暑,普通点数
+10,耐寒,Cold Res,耐寒,普通点数
+11,适应寒冷,ColdBlooded,寒冷適応,普通点数
+12,适应炎热,HotBlooded,炎熱適応,普通点数
+13,偷窃无效,Anti-Theft,盗み無効,普通点数
+14,对防御DOWN,Def Lock,対防御DOWN,普通点数
+15,狂击耐性,Frenzy Res,狂撃耐性,普通点数
+16,细菌学,Biology,細菌学,普通点数
+17,裂伤,Bleeding,裂傷,普通点数
+18,攻击,Attack,攻撃,普通点数
+19,防御,Defense,防御,普通点数
+20,体力,Health,体力,普通点数
+21,火耐性,Fire Res,火耐性,普通点数
+22,水耐性,Water Res,水耐性,普通点数
+23,雷耐性,Thunder Res,雷耐性,普通点数
+24,冰耐性,Ice Res,氷耐性,普通点数
+25,龙耐性,Dragon Res,龍耐性,普通点数
+26,属性耐性,Blight Res,属性耐性,普通点数
+27,火属性攻击,Fire Atk,火属性攻撃,普通点数
+28,水属性攻击,Water Atk,水属性攻撃,普通点数
+29,雷属性攻击,Thunder Atk,雷属性攻撃,普通点数
+30,冰属性攻击,Ice Atk,氷属性攻撃,普通点数
+31,龙属性攻击,Dragon Atk,龍属性攻撃,普通点数
+32,属性攻击,Elemental,属性攻撃,普通点数
+33,特殊攻击,Status,特殊攻撃,普通点数
+34,磨刀匠,Sharpener,研ぎ師,普通点数
+35,匠,Handicraft,匠,普通点数
+36,锋利度,Sharpness,斬れ味,普通点数
+37,剑术,Fencing,剣術,普通点数
+38,打磨术,Grinder,研磨術,普通点数
+39,钝器,Blunt,鈍器,普通点数
+40,拔刀会心,Crit Draw,抜刀会心,普通点数
+41,拔刀减气,Punish Draw,抜刀減気,普通点数
+42,收刀,Sheathing,納刀,普通点数
+43,收刀打磨,Sheathe Sharpen,納刀研磨,普通点数
+44,刃鳞,Bladescale,刃鱗,普通点数
+45,装填速度,Reload Spd,装填速度,普通点数
+46,后坐力,Recoil,反動,普通点数
+47,精确射击,Precision,精密射撃,普通点数
+48,通常弹强化,Normal Up,通常弾強化,普通点数
+49,贯穿弹强化,Pierce Up,貫通弾強化,普通点数
+50,散弹强化,Pellet Up,散弾強化,普通点数
+51,重击弹强化,Heavy Up,重撃弾強化,普通点数
+52,通常弹追加,Normal S+,通常弾追加,普通点数
+53,贯穿弹追加,Pierce S+,貫通弾追加,普通点数
+54,散弹追加,Pellet S+,散弾追加,普通点数
+55,榴弹追加,Crag S+,榴弾追加,普通点数
+56,扩散弹追加,Clust S+,拡散弾追加,普通点数
+57,毒瓶追加,Poison C+,毒瓶追加,普通点数
+58,麻痹瓶追加,Para C+,麻痺瓶追加,普通点数
+59,睡眠瓶追加,Sleep C+,睡眠瓶追加,普通点数
+60,强击瓶追加,Power C+,強撃瓶追加,普通点数
+61,属强瓶追加,Elem C+,属強瓶追加,普通点数
+62,近战瓶追加,C.Range C+,接撃瓶追加,普通点数
+63,减气瓶追加,Exhaust C+,減気瓶追加,普通点数
+64,爆破瓶追加,Blast C+,爆破瓶追加,普通点数
+65,速射,Rapid Fire,速射,普通点数
+66,射法,Dead Eye,射法,普通点数
+67,装填数,Loading,装填数,普通点数
+68,不规则射击,Haphazard,変則射撃,普通点数
+69,弹药节约,Ammo Saver,弾薬節約,普通点数
+70,达人,Expert,達人,普通点数
+71,痛击,Tenderizer,痛撃,普通点数
+72,连击,Chain Crit,連撃,普通点数
+73,特殊会心,Crit Status,特殊会心,普通点数
+74,属性会心,Crit Element,属性会心,普通点数
+75,会心强化,Critical Up,会心強化,普通点数
+76,意外会心,Negative Crit,裏会心,普通点数
+77,快速蓄力,FastCharge,溜め短縮,普通点数
+78,耐力,Stamina,スタミナ,普通点数
+79,体术,Constitution,体術,普通点数
+80,耐力回复,Stam Recov,気力回復,普通点数
+81,长跑,Distance Runner,走行継続,普通点数
+82,闪避性能,Evasion,回避性能,普通点数
+83,闪避距离,Evade Dist,回避距離,普通点数
+84,泡沫,Bubble,泡沫,普通点数
+85,格挡性能,Guard,ガード性能,普通点数
+86,格挡强化,Guard Up,ガード強化,普通点数
+87,KO,KO,KO,普通点数
+88,减气攻击,Stam Drain,減気攻撃,普通点数
+89,笛,Maestro,笛,普通点数
+90,炮术,Artillery,砲術,普通点数
+91,重击,Destroyer,重撃,普通点数
+92,爆弹强化,Bomb Boost,爆弾強化,普通点数
+93,全力,Gloves Off,本気,普通点数
+94,斗魂,Spirit,闘魂,普通点数
+95,无伤,Unscathed,無傷,普通点数
+96,良机,Chance,チャンス,普通点数
+97,龙气,Dragon Spirit,龍気,普通点数
+98,潜力,Potential,底力,普通点数
+99,逆境,Survivor,逆境,普通点数
+100,暴怒,Furor,逆上,普通点数
+101,绝境,Crisis,窮地,普通点数
+102,毅力,Guts,根性,普通点数
+103,气息,Sense,気配,普通点数
+104,指挥,Team Player,采配,普通点数
+105,号令,TeamLeader,号令,普通点数
+106,骑乘,Mounting,乗り,普通点数
+107,跳跃,Vault,跳躍,普通点数
+108,无念,Insight,無心,普通点数
+109,忍耐,Endurance,我慢,普通点数
+110,SP持续,Prolong SP,ＳＰ延長,普通点数
+111,千里眼,Psychic,千里眼,普通点数
+112,观察眼,Perception,観察眼,普通点数
+113,猎手,Ranger,狩人,普通点数
+114,搬运,Transporter,運搬,普通点数
+115,加护,Protection,加護,普通点数
+116,英雄之盾,Hero Shield,英雄の盾,普通点数
+117,回复量,Rec Level,回復量,普通点数
+118,回复速度,Rec Speed,回復速度,普通点数
+119,效果持续,Lasting Pwr,効果持続,普通点数
+120,广域,Wide-Range,広域,普通点数
+121,饥饿,Hunger,腹減り,普通点数
+122,贪吃鬼,Gluttony,食いしん坊,普通点数
+123,吃饭,Eating,食事,普通点数
+124,节食,Light Eater,節食,普通点数
+125,肉食,Carnivore,肉食,普通点数
+126,食菇,Mycology,茸食,普通点数
+127,野草知识,Botany,野草知識,普通点数
+128,调和成功率,Combo Rate,調合成功率,普通点数
+129,调和数,Combo Plus,調合数,普通点数
+130,高速设置,Speed Setup,高速設置,普通点数
+131,采集,Gathering,採取,普通点数
+132,蜂蜜,Honey,ハチミツ,普通点数
+133,护石王,Charmer,護石王,普通点数
+134,反复无常,Whim,気まぐれ,普通点数
+135,运气,Fate,運気,普通点数
+136,剥取,Carving,剥ぎ取り,普通点数
+137,捕获,Capturer,捕獲,普通点数
+138,贝鲁纳,Bherna,ベルナ,复合
+139,可可特,Kokoto,ココット,复合
+140,波凯,Pokke,ポッケ,复合
+141,结云,Yukumo,ユクモ,复合
+142,龙识船,Soaratorium,龍識船,复合
+143,飞行酒吧,Flying Pub,飛行酒場,复合
+144,红盔,Redhelm,紅兜,复合
+145,大雪主,Snowbaron,大雪主,复合
+146,矛碎,Stonefist,矛砕,复合
+147,岩穿,Drilltusk,岩穿,复合
+148,紫毒姬,Dreadqueen,紫毒姫,复合
+149,宝缠,C.beard,宝纏,复合
+150,白疾风,Silverwind,白疾風,复合
+151,独眼,Deadeye,隻眼,复合
+152,黑炎王,Dreadking,黒炎王,复合
+153,金雷公,Thunderlord,金雷公,复合
+154,荒钩爪,Grimclaw,荒鉤爪,复合
+155,烬灭刃,Hellblade,燼滅刃,复合
+156,胧隐,Nightcloak,朧隠,复合
+157,铠裂,Rustrazor,鎧裂,复合
+158,天眼,Soulseer,天眼,复合
+159,青电主,Boltreaver,青電主,复合
+160,银峰,Elderfrost,銀嶺,复合
+161,鏖魔,Bloodbath,鏖魔,复合
+162,真·红盔,Redhelm X,真・紅兜,复合
+163,真·大雪主,Snowbaron X,真・大雪主,复合
+164,真·矛碎,Stonefist X,真・矛砕,复合
+165,真·岩穿,Drilltusk X,真・岩穿,复合
+166,真·紫毒姬,Dreadqueen X,真・紫毒姫,复合
+167,真·宝缠,Crystalbeard X,真・宝纏,复合
+168,真·白疾风,Silverwind X,真・白疾風,复合
+169,真·独眼,Deadeye X,真・隻眼,复合
+170,真·黑炎王,Dreadking X,真・黒炎王,复合
+171,真·金雷公,Thunderlord X,真・金雷公,复合
+172,真·荒钩爪,Grimclaw X,真・荒鉤爪,复合
+173,真·烬灭刃,Hellblade X,真・燼滅刃,复合
+174,真·胧隐,Nightcloak X,真・朧隠,复合
+175,真·铠裂,Rustrazor X,真・鎧裂,复合
+176,真·天眼,Soulseer X,真・天眼,复合
+177,真·青电主,Boltreaver X,真・青電主,复合
+178,真·银峰,Elderfrost X,真・銀嶺,复合
+179,真·鏖魔,Bloodbath X,真・鏖魔,复合
+180,北辰纳豆流,D. Fencing,北辰納豆流,复合
+181,斩术,Edge Lore,斬術,复合
+182,食欲,PowerEater,食欲,复合
+183,工人,Mechanic,職工,复合
+184,铁臂,Brawn,剛腕,复合
+185,祈愿,Prayer,祈願,复合
+186,掩人耳目,Covert,裏稼業,复合
+187,刀匠,Edgemaster,刀匠,复合
+188,射手,SteadyHand,射手,复合
+189,状态耐性,Status Res,状態耐性,复合
+190,怒,Fury,怒,复合
+191,闪避术,Nimbleness,回避術,复合
+192,居合斩,Readiness,居合,复合
+193,顽强,Resilience,頑強,复合
+194,刚击,Brutality,剛撃,复合
+195,据盾,Stalwart,盾持,复合
+196,洁癖,Prudence,潔癖,复合
+197,增幅,Amplify,増幅,复合
+198,护石收集,Hoarding,護石収集,复合
+199,贪婪,Avarice,強欲,复合
+200,抵御钢龙,Anti-Kushala,対鋼龍,复合
+201,抵御霞龙,Anti-Chameleos,対霞龍,复合
+202,抵御炎龙,Anti-Teostra,対炎龍,复合
+203,胴系统倍加,Torso Up,胴系統倍加,胴倍标记
+204,秘术,Secret Arts,秘術,秘术
+205,护石强化,Talisman Boost,護石強化,护石强化
