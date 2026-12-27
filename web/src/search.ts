@@ -1,3 +1,4 @@
+import {tr} from './i18n.ts'
 import {blank,calculate,capacity,clone,parts,possible,slots,validate,validateCharm,type Armor,type Catalog,type Charm,type Fit,type Pair,type Part,type Step} from './engine.ts'
 
 export type Query={
@@ -19,7 +20,7 @@ export const stepsOf=(d:Catalog)=>Object.values(d.trees).flatMap(t=>t.steps).fil
 export function goalsOf(db:Catalog,ids:number[]){
  const byId=new Map(stepsOf(db).map(s=>[s.id,s]))
  const result=ids.map(id=>byId.get(id))
- if(!ids.length||result.some(x=>!x))throw Error('请选择有效的发动技能')
+ if(!ids.length||result.some(x=>!x))throw Error(tr('请选择有效的发动技能'))
  return result as Step[]
 }
 export function satisfies(s:State,goals:Step[]){
@@ -32,17 +33,17 @@ function measure(f:Fit,r:State,base:Fit):Hit{
 // Re-check in the UI as well as the worker. A stale library entry may never silently enter a fit.
 export function verifyHit(db:Catalog,q:Query,f:Fit){
  const b=q.base
- if(f.type!==b.type||f.sex!==b.sex||f.weapon?.id!==b.weapon?.id||f.weapon?.level!==b.weapon?.level)throw Error('武器或性别与搜索条件不符')
- if(!q.charms.some(c=>charmId(c)===charmId(f.charm)))throw Error('护石不在本次选择范围内')
+ if(f.type!==b.type||f.sex!==b.sex||f.weapon?.id!==b.weapon?.id||f.weapon?.level!==b.weapon?.level)throw Error(tr('武器或性别与搜索条件不符'))
+ if(!q.charms.some(c=>charmId(c)===charmId(f.charm)))throw Error(tr('护石不在本次选择范围内'))
  for(const p of parts){
   const a=f.armor[p]
-  if(!a||q.exclude.includes(armorKey(p,a.id)))throw Error('防具不在候选范围')
+  if(!a||q.exclude.includes(armorKey(p,a.id)))throw Error(tr('防具不在候选范围'))
   if(q.locks.includes(p)){
-   if(b.armor[p]?.id!==a.id||b.armor[p]?.level!==a.level)throw Error('锁定部位已变化')
-  }else if(db.armor[p][a.id]?.defs.length!==a.level)throw Error('防具强化等级不符')
+   if(b.armor[p]?.id!==a.id||b.armor[p]?.level!==a.level)throw Error(tr('锁定部位已变化'))
+  }else if(db.armor[p][a.id]?.defs.length!==a.level)throw Error(tr('防具强化等级不符'))
  }
  const r=calculate(db,f)
- if(!satisfies(r,goalsOf(db,q.goals)))throw Error('实际技能不满足目标')
+ if(!satisfies(r,goalsOf(db,q.goals)))throw Error(tr('实际技能不满足目标'))
  return measure(f,r,b)
 }
 
@@ -233,7 +234,7 @@ function join(id:number,edges:Branch[]):Node{
    else{bin.min=Math.min(bin.min,min);bin.max=Math.max(bin.max,max)}
   }
  }
- if(!Number.isSafeInteger(count))throw Error('防具组合数超出安全整数范围')
+ if(!Number.isSafeInteger(count))throw Error(tr('防具组合数超出安全整数范围'))
  for(const p of byLeft.values())p.counts=Array(p.max-p.min+1).fill(0)
  for(const {group:g,child:c} of edges){
   const a=g.profile
@@ -284,10 +285,10 @@ function choose(node:Node,def:number,left:number,few:boolean,offset:number,slice
    return [item,...choose(c,rest,left,few,offset,slice)]
   }
  }
- throw Error('配装排序索引无效')
+ throw Error(tr('配装排序索引无效'))
 }
 function makeFit(base:Fit,charm:Charm|null,items:Piece[]){
- const f:Fit={...blank(),name:'自动配装',type:base.type,sex:base.sex,weapon:base.weapon,charm}
+ const f:Fit={...blank(),name:tr('自动配装'),type:base.type,sex:base.sex,weapon:base.weapon,charm}
  items.forEach((a,i)=>f.armor[parts[i]]={id:a.a.id,level:a.lv})
  return f
 }
@@ -333,7 +334,7 @@ class Ranked {
      const left=dress(f)
      const h=verifyHit(db,q,f)
      if(h.left!==left||(!few&&(h.left!==row.left||h.defense!==row.def+weaponDef)))
-      throw Error('排序与结算结果不一致')
+      throw Error(tr('排序与结算结果不一致'))
      hits.push(h)
      if(hits.length>=size)break outer
     }
@@ -487,7 +488,7 @@ function* enumerate(db:Catalog,q:Query,rank:Ranked,progress:Progress){
     f.jewels=blank().jewels
     if(!decorate(db,f,frame,plan,gems,[...required.keys()].map(i=>points[i]),tick))return
     const r=calculate(db,f)
-    if(!satisfies(r,goals))throw Error('技能来源与结算结果不一致')
+    if(!satisfies(r,goals))throw Error(tr('技能来源与结算结果不一致'))
     if(best===-1||r.total-r.left<best){best=r.total-r.left;winning=f.jewels}
    }
    solve(0)
@@ -543,7 +544,7 @@ function* enumerate(db:Catalog,q:Query,rank:Ranked,progress:Progress){
     // A tree without jewels which can no longer activate is irrelevant to
     // every continuation. Canonicalize it before hitting the suffix cache.
     const v=total[i]+128
-    if(v<=0||v>65535)throw Error('超出当前技能点数的编码范围')
+    if(v<=0||v>65535)throw Error(tr('超出当前技能点数的编码范围'))
     codes[i+4]=!mutable[i]&&total[i]+suffix[depth][i]+plus<need[i]?0:v
    }
    const key=String.fromCharCode(...codes)
@@ -622,7 +623,7 @@ export function createSearch(db:Catalog,query:Query){
  const q=clone(query)
  validate(db,q.base)
  goalsOf(db,q.goals)
- if(!q.charms.length)throw Error('请选择库中护石，或选择不带护石')
+ if(!q.charms.length)throw Error(tr('请选择库中护石，或选择不带护石'))
  for(const c of q.charms)if(c!==null)validateCharm(db,c)
  const rank=new Ranked()
  const progress:Progress={nodes:0,checks:0,found:0n,ms:0}

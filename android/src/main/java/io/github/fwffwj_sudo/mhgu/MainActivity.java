@@ -9,6 +9,7 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
@@ -23,6 +24,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.io.ByteArrayInputStream;
@@ -43,9 +45,15 @@ public final class MainActivity extends Activity {
     private static final int OPEN = 10, SAVE = 11;
     private FrameLayout root;
     private WebView page;
+    private FrameLayout loading;
     private WebMessagePort exportPort;
     private ValueCallback<Uri[]> pendingFile;
     private String pendingBackup;
+    private String language = Locale.getDefault().getLanguage();
+
+    private String text(String zh, String en, String ja) {
+        return "ja".equals(language) ? ja : "en".equals(language) ? en : zh;
+    }
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -78,8 +86,8 @@ public final class MainActivity extends Activity {
 
     private void openPage() {
         if (WebView.getCurrentWebViewPackage() == null) {
-            new AlertDialog.Builder(this).setMessage("请先启用或更新 Android 系统 WebView，再打开猎装工坊。")
-                .setPositiveButton("关闭", (d, which) -> finish()).setCancelable(false).show();
+            new AlertDialog.Builder(this).setMessage(text("请先启用或更新 Android 系统 WebView，再打开猎装工坊。","Enable or update Android System WebView before starting MHGU Outfitter.","Android System WebView を有効にするか更新してください。"))
+                .setPositiveButton(text("关闭","Close","閉じる"), (d, which) -> finish()).setCancelable(false).show();
             return;
         }
         page = new WebView(this);
@@ -97,7 +105,23 @@ public final class MainActivity extends Activity {
         page.setWebViewClient(new LocalPage());
         page.setWebChromeClient(new Documents());
         root.addView(page, new FrameLayout.LayoutParams(-1,-1));
+        TextView opening = new TextView(this);
+        opening.setGravity(Gravity.CENTER);
+        opening.setTextSize(20);
+        opening.setTextColor(Color.rgb(255,211,132));
+        opening.setText(R.string.app_name);
+        opening.setCompoundDrawablesWithIntrinsicBounds(0,R.drawable.crest,0,0);
+        loading = new FrameLayout(this);
+        loading.setBackgroundColor(Color.rgb(14,56,51));
+        loading.addView(opening, new FrameLayout.LayoutParams(-2,-2,Gravity.CENTER));
+        root.addView(loading, new FrameLayout.LayoutParams(-1,-1));
         page.loadUrl(HOME);
+    }
+
+    private void hideOpening() {
+        if (loading == null) return;
+        root.removeView(loading);
+        loading = null;
     }
 
     private final class LocalPage extends WebViewClient {
@@ -129,21 +153,33 @@ public final class MainActivity extends Activity {
                 new ByteArrayInputStream(new byte[0]));
         }
 
+        @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+            // Changing language reloads the document and invalidates its old port.
+            if (page == view && exportPort != null) {
+                exportPort.close();
+                exportPort = null;
+            }
+        }
+
         @Override public void onPageFinished(WebView view, String url) {
             if (view != page || !HOME.equals(url.split("#",2)[0]) || exportPort != null) return;
+            hideOpening();
             WebMessagePort[] ports = view.createWebMessageChannel();
             exportPort = ports[0];
             exportPort.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
                 @Override public void onMessage(WebMessagePort port, WebMessage msg) {
-                    if (port == exportPort && msg.getData() != null) saveAs(msg.getData());
+                    if (port != exportPort || msg.getData() == null) return;
+                    String data = msg.getData();
+                    if (data.matches("lang:(zh|ja|en)")) language = data.substring(5);
+                    else if (data.startsWith("{")) saveAs(data);
                 }
             });
             view.postWebMessage(new WebMessage("mhgu-files-v1",new WebMessagePort[]{ports[1]}), ORIGIN);
             view.evaluateJavascript("Boolean(document.querySelector('main[data-page]'))", result -> {
                 if (view == page && "false".equals(result)) {
                     new AlertDialog.Builder(MainActivity.this)
-                        .setMessage("配装器未能启动。请更新 Android 系统 WebView 后重试。")
-                        .setPositiveButton("关闭",(dialog,which) -> finish()).setCancelable(false).show();
+                        .setMessage(text("配装器未能启动。请更新 Android 系统 WebView 后重试。","Startup failed. Please update Android System WebView and try again.","起動できません。Android System WebView を更新してください。"))
+                        .setPositiveButton(text("关闭","Close","閉じる"),(dialog,which) -> finish()).setCancelable(false).show();
                 }
             });
         }
@@ -153,9 +189,9 @@ public final class MainActivity extends Activity {
                 disposePage();
                 if (!isFinishing() && !isDestroyed()) {
                     new AlertDialog.Builder(MainActivity.this)
-                        .setMessage("页面已被系统关闭。重新打开可恢复本机存档，未完成的搜索需要重新开始。")
-                        .setPositiveButton("重新打开",(d,w) -> openPage())
-                        .setNegativeButton("退出",(d,w) -> finish()).setCancelable(false).show();
+                        .setMessage(text("页面已被系统关闭。重新打开可恢复本机存档，未完成的搜索需要重新开始。","Android closed this page. Reopen to reload saved sets. Start any unfinished search again.","ページが閉じられました。再起動で保存した装備を復元できます。未完了の検索はやり直してください。"))
+                        .setPositiveButton(text("重新打开","Reopen","再起動"),(d,w) -> openPage())
+                        .setNegativeButton(text("退出","Exit","終了"),(d,w) -> finish()).setCancelable(false).show();
                 }
             }
             return true;
@@ -179,7 +215,7 @@ public final class MainActivity extends Activity {
             } catch (ActivityNotFoundException e) {
                 pendingFile = null;
                 result.onReceiveValue(null);
-                notifyUser("没有找到系统文件选择器");
+                notifyUser(text("没有找到系统文件选择器","File picker unavailable","ファイルを選択できません"));
             }
             return true;
         }
@@ -188,19 +224,19 @@ public final class MainActivity extends Activity {
     private void saveAs(String json) {
         if (pendingBackup != null || pendingFile != null) return;
         if (json.getBytes(StandardCharsets.UTF_8).length > 8000000) {
-            notifyUser("备份超过 8 MB，请先精简护石或配装");
+            notifyUser(text("备份超过 8 MB，请先精简护石或配装","Backup exceeds 8 MB. Reduce saved charms or sets.","バックアップが 8 MB を超えました。装備やお守りを減らしてください。"));
             return;
         }
         pendingBackup = json;
         String day = new SimpleDateFormat("yyyy-MM-dd",Locale.ROOT).format(new Date());
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
-            .putExtra(Intent.EXTRA_TITLE, "猎装工坊备份-" + day + ".json");
+            .putExtra(Intent.EXTRA_TITLE, text("猎装工坊备份-","MHGU-backup-","MHGUバックアップ-") + day + ".json");
         try {
             startActivityForResult(intent, SAVE);
         } catch (ActivityNotFoundException e) {
             pendingBackup = null;
-            notifyUser("没有找到系统文件保存器");
+            notifyUser(text("没有找到系统文件保存器","File saver unavailable","保存先を選択できません"));
         }
     }
 
@@ -222,10 +258,10 @@ public final class MainActivity extends Activity {
                     if (out == null) throw new IOException();
                     out.write(text.getBytes(StandardCharsets.UTF_8));
                 } catch (IOException | SecurityException e) {
-                    runOnUiThread(() -> notifyUser("备份写入失败，请选择其他位置"));
+                    runOnUiThread(() -> notifyUser(text("备份写入失败，请选择其他位置","Could not save the backup. Choose another location.","保存に失敗しました。別の保存先を選択してください。")));
                     return;
                 }
-                runOnUiThread(() -> notifyUser("已导出备份"));
+                runOnUiThread(() -> notifyUser(text("已导出备份","Backup exported","バックアップを書き出しました")));
             },"backup-writer").start();
         }
     }
@@ -257,6 +293,7 @@ public final class MainActivity extends Activity {
     }
 
     private void disposePage() {
+        hideOpening();
         if (exportPort != null) { exportPort.close(); exportPort = null; }
         if (pendingFile != null) { pendingFile.onReceiveValue(null); pendingFile = null; }
         pendingBackup = null;

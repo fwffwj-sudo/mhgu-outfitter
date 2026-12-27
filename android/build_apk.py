@@ -87,15 +87,18 @@ def build(reuse_page):
         classes.mkdir()
         dex = stage / 'dex'
         dex.mkdir()
+        generated = stage / 'generated'
+        generated.mkdir()
         raw = stage / 'unsigned.apk'
         aligned = stage / 'aligned.apk'
         run(AAPT, 'compile', '--dir', SRC / 'res', '-o', stage / 'res.zip')
         run(AAPT, 'link', '-I', PLATFORM, '--manifest', SRC / 'AndroidManifest.xml',
             '-A', PAGE, '--min-sdk-version', '26', '--target-sdk-version', '35',
-            '-o', raw, stage / 'res.zip')
+            '--java', generated, '-o', raw, stage / 'res.zip')
         run(JDK / 'bin' / ('javac' + EXT), '-encoding', 'UTF-8', '-Xlint:-options', '-source', '8',
             '-target', '8', '-bootclasspath', str(PLATFORM) + os.pathsep +
-            str(TOOLS / 'core-lambda-stubs.jar'), '-d', classes, *sorted(SRC.rglob('*.java')))
+            str(TOOLS / 'core-lambda-stubs.jar'), '-d', classes, *sorted(SRC.rglob('*.java')),
+            *sorted(generated.rglob('R.java')))
         run(JAVA, '-cp', TOOLS / 'lib/d8.jar', 'com.android.tools.r8.D8', '--release',
             '--min-api', '26', '--lib', PLATFORM, '--output', dex,
             *sorted(classes.rglob('*.class')))

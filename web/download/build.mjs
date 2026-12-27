@@ -17,7 +17,7 @@ const release=repo+'/releases/tag/v'+version
 const url=site+'download/'
 const displayVersion=version.replace('-beta.',' Beta ')
 const size=Math.round(bytes/1024)+' KiB'
-const shots=['jewel','results','spare']
+const shots=['jewel','results','charms']
 const svg=c=>renderToString(h(c,{'aria-hidden':true,'stroke-width':1.8}))
 const [download,arrow,globe,expand,mobile,...icons]=await Promise.all(
  [Download,ArrowUpRight,Globe2,ChevronDown,Smartphone,ScanSearch,Gem,WifiOff].map(svg))
@@ -25,14 +25,14 @@ const badge=readFileSync(join(root,'web/src/Badge.vue'),'utf8').match(/<g v-if="
 const crest='<svg class="crest" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">'+badge+'</svg>'
 const links=editions.map(x=>`<link rel="alternate" hreflang="${x.lang}" href="${url+x.path}">`).join('\n')
 mkdirSync(out,{recursive:true})
-for(const name of shots)copyFileSync(join(root,'android/screens',name+'.png'),join(out,name+'.png'))
 copyFileSync(join(root,'android/install.png'),join(out,'install.png'))
 for(const x of editions){
  const prefix=x.path?'../':'./'
  const home=prefix+'../'
+ const web=home+'?lang='+x.lang.slice(0,2)
  const languages=editions.map(y=>`<a href="${prefix+y.path}" lang="${y.lang}" hreflang="${y.lang}"${x===y?' aria-current="page"':''}>${y.label}</a>`).join('')
  const switches=x.tabs.map((name,i)=>`<label><input type="radio" name="screen" value="${shots[i]}"${i===0?' checked':''}><span>${name}</span></label>`).join('')
- const views=shots.map((name,i)=>`<a class="shot ${name}" href="${prefix+name}.png" target="_blank" rel="noopener" aria-label="${x.zoom} · ${x.tabs[i]}"><img width="1080" height="2400" src="${prefix+name}.png" alt="${x.tabs[i]}" ${i?'loading="lazy"':'fetchpriority="high"'}></a>`).join('\n')
+ const views=shots.map((name,i)=>`<a class="shot ${name}" href="./${name}.png" target="_blank" rel="noopener" aria-label="${x.zoom} · ${x.tabs[i]}"><img width="1080" height="2400" src="./${name}.png" alt="${x.tabs[i]}" ${i?'loading="lazy"':'fetchpriority="high"'}></a>`).join('\n')
  const features=x.features.map(([title,description],i)=>`<article><div class="emblem">${icons[i]}</div><h2>${title}</h2><p>${description}</p></article>`).join('\n')
  const steps=x.instructions.map(([title,description],i)=>`<li><span aria-hidden="true">0${i+1}</span><div><h3>${title}</h3><p>${description}</p></div></li>`).join('\n')
  const html=`<!doctype html>
@@ -45,7 +45,7 @@ for(const x of editions){
 <meta name="description" content="${x.summary} ${x.note}">
 <meta property="og:title" content="${x.title}">
 <meta property="og:description" content="${x.summary} ${x.note}">
-<meta property="og:image" content="${url}jewel.png">
+<meta property="og:image" content="${url+x.path}jewel.png">
 <link rel="canonical" href="${url+x.path}">
 ${links}
 <link rel="alternate" hreflang="x-default" href="${url}">
@@ -53,9 +53,9 @@ ${links}
 </head>
 <body>
 <header><div class="wrap bar">
- <a class="brand" href="${home}">${crest}${x.brand}</a>
+ <a class="brand" href="${web}">${crest}${x.brand}</a>
  <nav aria-label="${x.language}">${globe}${languages}</nav>
- <a class="web" href="${home}">${x.web}${arrow}</a>
+ <a class="web" href="${web}">${x.web}${arrow}</a>
 </div></header>
 <main>
 <section class="hero">
@@ -72,7 +72,7 @@ ${links}
     <a href="${apk}" class="qr"><img width="110" height="110" src="${prefix}install.png" alt=""/>${x.scan}</a>
    </div>
    <p class="note">${mobile}<span>${x.note}</span></p>
-   <a class="mobile-web" href="${home}">${x.web}${arrow}</a>
+   <a class="mobile-web" href="${web}">${x.web}${arrow}</a>
   </div>
   <div class="preview" role="group" aria-label="${x.preview}">
    <div class="phone">${views}</div>

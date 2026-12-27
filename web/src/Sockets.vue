@@ -3,6 +3,7 @@
 const positions=new Map<string,{signature:string;starts:number[]}>()
 </script>
 <script setup lang="ts">
+import {tr} from './i18n.ts'
 import {computed,ref,watch} from 'vue'
 import {Plus,X} from 'lucide-vue-next'
 import {db,summary} from './data'
@@ -58,18 +59,18 @@ const highlighted=computed(()=>{
 function text(id:number){return db.jewels[id].name.split('【')[0]}
 </script>
 <template>
-<div v-if="capacity" class="sockets" :aria-label="label[part]+'珠孔'" :style="{'--cells':capacity}">
+<div v-if="capacity" class="sockets" :aria-label="label[part]+tr('珠孔')" :style="{'--cells':capacity}">
  <div class="loaded" v-for="b in blocks" :key="b.index" :class="{marked:active===b.index,single:b.cost===1}" :style="{gridColumn:(b.start+1)+' / span '+b.cost}">
-  <button class="replace" :aria-label="label[part]+'替换'+db.jewels[b.id].name" :aria-pressed="active===b.index" :title="db.jewels[b.id].name+' · '+summary(db.jewels[b.id].skills)+' · 点击替换'" @click="emit('select',b.index,-1)">
+  <button class="replace" :aria-label="label[part]+tr('替换')+db.jewels[b.id].name" :aria-pressed="active===b.index" :title="db.jewels[b.id].name+' · '+summary(db.jewels[b.id].skills)+tr(' · 点击替换')" @click="emit('select',b.index,-1)">
    <Stone :id="b.id"/>
    <span class="jname">{{text(b.id)}}</span>
-   <span v-if="b.cost>1" class="jcost" :aria-label="b.cost+' 孔'"><i v-for="i in b.cost"></i></span>
+   <span v-if="b.cost>1" class="jcost" :aria-label="b.cost+tr(' 孔')"><i v-for="i in b.cost"></i></span>
   </button>
-  <button class="eject" :aria-label="label[part]+'卸下'+db.jewels[b.id].name" :title="'卸下'+db.jewels[b.id].name" @click="emit('remove',b.index)"><X/></button>
+  <button class="eject" :aria-label="label[part]+tr('卸下')+db.jewels[b.id].name" :title="tr('卸下')+db.jewels[b.id].name" @click="emit('remove',b.index)"><X/></button>
  </div>
- <button v-for="c in empty" :key="'empty'+c" class="socket" :aria-label="label[part]+'第'+(c+1)+'孔装珠'" :title="label[part]+'装珠 · 可用 '+empty.length+' 孔'" :aria-pressed="highlighted.includes(c)" :class="{marked:highlighted.includes(c),lit:preview&&highlighted.includes(c)}" :style="{gridColumn:c+1}" @click="emit('select',ids.length,c)">
+ <button v-for="c in empty" :key="'empty'+c" class="socket" :aria-label="label[part]+tr('第')+(c+1)+tr('孔装珠')" :title="label[part]+tr('装珠 · 可用 ')+empty.length+tr(' 孔')" :aria-pressed="highlighted.includes(c)" :class="{marked:highlighted.includes(c),lit:preview&&highlighted.includes(c)}" :style="{gridColumn:c+1}" @click="emit('select',ids.length,c)">
   <Plus/>
  </button>
 </div>
-<small v-else class="noslots">{{equipped?'无孔位':'—'}}</small>
+<small v-else class="noslots">{{equipped?tr('无孔位'):'—'}}</small>
 </template>

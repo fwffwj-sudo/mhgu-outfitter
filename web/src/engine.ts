@@ -1,3 +1,4 @@
+import {tr} from './i18n.ts'
 export const parts = ['head','chest','arms','waist','legs'] as const
 export const slots = ['weapon',...parts,'charm'] as const
 export type Part=typeof parts[number]
@@ -23,12 +24,12 @@ export type Fit={
   name:string; sex:Gender; type:number; weapon:Pick|null; armor:Partial<Record<Part,Pick>>
   charm:Charm|null; jewels:Record<Slot,number[]>
 }
-export const label:Record<Slot,string>={weapon:'武器',head:'头部',chest:'胴部',arms:'腕部',waist:'腰部',legs:'脚部',charm:'护石'}
+export const label:Record<Slot,string>={weapon:tr('武器'),head:tr('头部'),chest:tr('胴部'),arms:tr('腕部'),waist:tr('腰部'),legs:tr('脚部'),charm:tr('护石')}
 export const sign=(n:number)=>n>0?'+'+n:String(n)
 export const clone=<T>(v:T):T=>JSON.parse(JSON.stringify(v))
 export const makeSlots=<T>(f:(s:Slot)=>T)=>Object.fromEntries(slots.map(s=>[s,f(s)])) as Record<Slot,T>
 export function blank():Fit{
-  return {name:'新配装',sex:'男',type:14,weapon:null,armor:{},charm:null,jewels:makeSlots(()=>[])}
+  return {name:tr('新配装'),sex:'男',type:14,weapon:null,armor:{},charm:null,jewels:makeSlots(()=>[])}
 }
 export function possible(item:Armor,fit:Fit,db:Catalog){
   return (item.sex==='通用'||item.sex===fit.sex)&&(item.fit==='通用'||item.fit===db.types[fit.type].style)
@@ -43,7 +44,7 @@ export function wholeSet(db:Catalog,f:Fit,id:number) {
   return parts.every(p=>db.armor[p][id]&&possible(db.armor[p][id],f,db))
 }
 export function fillSet(db:Catalog,f:Fit,id:number,lv?:number){
-  if(!wholeSet(db,f,id)) throw Error('该系列没有可穿戴的完整五件')
+  if(!wholeSet(db,f,id)) throw Error(tr('该系列没有可穿戴的完整五件'))
   for(const p of parts)f.armor[p]={id,level:lv??db.armor[p][id].defs.length}
 }
 // Keep current jewels if they still fit. Ask the UI to confirm all removals at once.
@@ -75,44 +76,44 @@ function exactShape(x:unknown,allowed:string[]){
   return x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).every(k=>allowed.includes(k))
 }
 export function validateCharm(db:Catalog,c:Charm){
-  requireValid(exactShape(c,['grade','skills','slots'])&&integer(c.grade)&&db.charms[c.grade],'请选择护石种类')
+  requireValid(exactShape(c,['grade','skills','slots'])&&integer(c.grade)&&db.charms[c.grade],tr('请选择护石种类'))
   const spec=db.charms[c.grade]
-  requireValid(integer(c.slots)&&c.slots>=0&&c.slots<=spec.slots,'护石孔数超出该种类上限')
-  requireValid(Array.isArray(c.skills)&&c.skills.length>=1&&c.skills.length<=2,'护石需要 1 至 2 个技能系')
+  requireValid(integer(c.slots)&&c.slots>=0&&c.slots<=spec.slots,tr('护石孔数超出该种类上限'))
+  requireValid(Array.isArray(c.skills)&&c.skills.length>=1&&c.skills.length<=2,tr('护石需要 1 至 2 个技能系'))
   const used=new Set<number>()
   c.skills.forEach((pair,i)=>{
-    requireValid(Array.isArray(pair)&&pair.length===2&&pair.every(integer),'护石点数格式有误')
+    requireValid(Array.isArray(pair)&&pair.length===2&&pair.every(integer),tr('护石点数格式有误'))
     const [t,v]=pair,r=spec.limits[t]
-    requireValid(!used.has(t),'两个位置不能是同一技能系')
-    requireValid(r&&r[2*i+1]!==0,'第 '+(i+1)+' 技能不在可选范围')
-    requireValid(v!==0&&v>=r[2*i]&&v<=r[2*i+1],db.trees[t].name+' 点数范围为 '+sign(r[2*i])+' 至 '+sign(r[2*i+1])+'，不能为零')
+    requireValid(!used.has(t),tr('两个位置不能是同一技能系'))
+    requireValid(r&&r[2*i+1]!==0,tr('第 ')+(i+1)+tr(' 技能不在可选范围'))
+    requireValid(v!==0&&v>=r[2*i]&&v<=r[2*i+1],db.trees[t].name+tr(' 点数范围为 ')+sign(r[2*i])+tr(' 至 ')+sign(r[2*i+1])+tr('，不能为零'))
     used.add(t)
   })
 }
 export function validate(db:Catalog,f:Fit){
   requireValid(exactShape(f,['name','type','sex','weapon','armor','charm','jewels'])&&
     typeof f.name==='string'&&f.name.trim()&&f.name.length<=48&&['男','女'].includes(f.sex)&&integer(f.type)&&db.types[f.type]&&
-    (f.weapon===null||typeof f.weapon==='object'),'配装信息无效')
-  requireValid(exactShape(f.armor,[...parts])&&exactShape(f.jewels,[...slots]),'配装部位无效')
+    (f.weapon===null||typeof f.weapon==='object'),tr('配装信息无效'))
+  requireValid(exactShape(f.armor,[...parts])&&exactShape(f.jewels,[...slots]),tr('配装部位无效'))
   if(f.charm!==null)validateCharm(db,f.charm)
   for(const s of slots){
     if(s!=='charm'){
       const item=s==='weapon'?f.weapon:f.armor[s]
       if(item!==undefined&&!(s==='weapon'&&item===null)){
-        requireValid(item,'装备部位数据缺失')
-        requireValid(exactShape(item,['id','level'])&&integer(item.id)&&integer(item.level)&&item.level>0,'装备数据格式无效')
+        requireValid(item,tr('装备部位数据缺失'))
+        requireValid(exactShape(item,['id','level'])&&integer(item.id)&&integer(item.level)&&item.level>0,tr('装备数据格式无效'))
         if(s==='weapon'){
           const w=db.types[f.type].lines[item.id]
-          requireValid(w&&w.levels[item.level-1],'武器或强化等级无效')
+          requireValid(w&&w.levels[item.level-1],tr('武器或强化等级无效'))
         }else{
           const a=db.armor[s][item.id]
-          requireValid(a&&item.level<=a.defs.length&&possible(a,f,db),label[s]+'防具、等级或穿戴条件不符')
+          requireValid(a&&item.level<=a.defs.length&&possible(a,f,db),label[s]+tr('防具、等级或穿戴条件不符'))
         }
       }
     }
     const jewels=f.jewels[s]
-    requireValid(Array.isArray(jewels)&&jewels.length<=3&&jewels.every(x=>integer(x)&&db.jewels[x]),'无效的装饰珠')
-    requireValid(jewels.reduce((n,id)=>n+db.jewels[id].slots,0)<=capacity(db,f,s),label[s]+'孔数不足')
+    requireValid(Array.isArray(jewels)&&jewels.length<=3&&jewels.every(x=>integer(x)&&db.jewels[x]),tr('无效的装饰珠'))
+    requireValid(jewels.reduce((n,id)=>n+db.jewels[id].slots,0)<=capacity(db,f,s),label[s]+tr('孔数不足'))
   }
 }
 export function reached(tree:Tree,n:number){
@@ -144,7 +145,7 @@ export function calculate(db:Catalog,f:Fit){
       else credit(t,n,who,s==='chest'?torso:1)
     }
     if(s==='charm'){
-      for(const [t,n] of f.charm?.skills??[])add(t,n,'护石原生')
+      for(const [t,n] of f.charm?.skills??[])add(t,n,tr('护石原生'))
     }else if(s!=='weapon'&&f.armor[s]){
       const a=gear(s),lv=f.armor[s]!.level
       armorDef+=a.defs[lv-1]
@@ -169,7 +170,7 @@ export function calculate(db:Catalog,f:Fit){
     pre[tree]=(pre[tree]??0)+n
     credit(tree,n,who,double?factor:1)
   }
-  if(secret)for(const [key,v] of Object.entries(pre))if(v!==0)credit(+key,bonus,'秘术 · 技能加点')
+  if(secret)for(const [key,v] of Object.entries(pre))if(v!==0)credit(+key,bonus,tr('秘术 · 技能加点'))
   const active:Record<number,Step>={},effects:Record<number,Step>={},via:Record<number,string[]>={}
   const visited=new Set<number>()
   function grant(step:Step,parent?:string){
@@ -183,7 +184,7 @@ export function calculate(db:Catalog,f:Fit){
     visited.add(step.id)
     for(const [child,edge] of step.grants){
       const action=db.trees[child].steps.find(x=>x.n===edge)
-      if(!action)throw Error('无效的复合技能关系')
+      if(!action)throw Error(tr('无效的复合技能关系'))
       grant(action,step.name)
     }
   }
@@ -198,18 +199,18 @@ export function example(db:Catalog,id:number):Fit{
   const f=blank()
   f.weapon={id:103,level:3}
   if(id===0){
-    f.name='螳螂太刀 · 会心流'
+    f.name=tr('螳螂太刀 · 会心流')
     fillSet(db,f,1066)
     f.charm={grade:10,slots:2,skills:[[71,4],[70,6]]}
     f.jewels.arms=[2774];f.jewels.legs=[2774]
     f.jewels.head=[2763];f.jewels.chest=[2763]
   }else if(id===1){
-    f.name='胴倍演示 · 三倍攻击珠'
+    f.name=tr('胴倍演示 · 三倍攻击珠')
     f.armor={head:{id:137,level:1},arms:{id:188,level:1},chest:{id:512,level:1},
       waist:{id:1066,level:1},legs:{id:1066,level:1}}
     f.jewels.chest=[2669]
   }else{
-    f.name=id===2?'红兜 · 旧二名':'青电主 · 新二名'
+    f.name=id===2?tr('红兜 · 旧二名'):tr('青电主 · 新二名')
     fillSet(db,f,id===2?617:1114,id===2?6:4)
   }
   return f

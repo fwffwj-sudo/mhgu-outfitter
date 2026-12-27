@@ -1,3 +1,4 @@
+import {language} from './i18n.ts'
 // Only the Android build uses this port. The platform transfers it directly
 // to the packaged page, restricted to its exact local HTTPS origin.
 let files:MessagePort|undefined
@@ -6,6 +7,7 @@ export function attachAndroid(onBack:()=>boolean){
   if(event.data!=='mhgu-files-v1'||event.ports.length!==1||event.source)return
   files?.close()
   files=event.ports[0]
+  files.postMessage('lang:'+language)
  }
  window.addEventListener('message',receive)
  const native=window as Window&{mhguBack?:()=>boolean}

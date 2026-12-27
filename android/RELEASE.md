@@ -1,15 +1,20 @@
-## 猎装工坊 · MHGU 安卓离线测试版
+## 猎装工坊 · MHGU Outfitter · MHGU 装備工房
+[下载 APK / ダウンロード / Download APK](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.2/MHGU-0.5.0-beta.2.apk)　·　[中文说明](https://fwffwj-sudo.github.io/mhgu-outfitter/download/) · [日本語](https://fwffwj-sudo.github.io/mhgu-outfitter/download/ja/) · [English](https://fwffwj-sudo.github.io/mhgu-outfitter/download/en/)
 
-**[点击下载 MHGU-0.5.0-beta.1.apk](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.1/MHGU-0.5.0-beta.1.apk)**（约 565 KiB）　·　[安装和迁移说明](https://github.com/fwffwj-sudo/mhgu-outfitter/blob/v0.5.0-beta.1/android/README.md)
+### 中文
 
-适用于 Android 8.0 及以上，需较新的 Android 系统 WebView。用手机浏览器下载 APK，打开后按系统提示安装。应用名为「猎装工坊」。安装后可以开启飞行模式试用，首次启动也无需下载资源。
+安卓离线版 Beta 2 和网页配装器都支持中文、日语、英语。App 首次启动匹配系统语言，顶部的翻译图标可随时切换。三种语言使用同一套装备数据和存档。切换语言会重载页面，未完成的搜索和输入需要重新开始。
 
-- 配装台支持点孔装珠、负技能、螳螂套、胴系统倍加与二名技能。
-- 自动配装可选护石库、指定护石或不带护石。支持全量搜索、暂停和继续、按防御或剩余孔位排序、逐件查看装珠和导入配装台。
-- 护石库可单颗录入或批量导入。配装、护石和草稿保存在手机，支持通过系统文件选择器导出和恢复 JSON。
+- 直接覆盖安装 Beta 1，保留配装和护石库。升级前建议先导出 JSON。网页版与 App 各自保存，可以通过导出和恢复迁移。
+- 装备、技能与装饰珠可跨语言检索。日语下两件缺少对应译名的头部防具沿用英文，自定义配装名保留原文。
+- 需 Android 8.0 及以上和较新的 Android 系统 WebView。已在 Android 15 模拟器中验证，其他机型仍待实测。
 
-**从网页版迁移**　请在原浏览器点「导出备份」，再在 App 点「恢复备份」选择该 JSON。两边的存档独立。恢复会覆盖目标存档，换机或卸载前请先备份。
+### 日本語
 
-已在 Android 15 模拟器上断网验证，其他系统版本与实体机待试用。若遇到显示或搜索问题，反馈时请附机型、安卓版本、操作步骤和搜索条件，毋须公开个人备份。
+アプリとウェブ版で日本語、簡体字中国語、英語を選べます。上部の翻訳アイコンで切り替えます。端末内のデータはそのままで、検索は再実行が必要です。Beta 1 に上書きインストールできます。事前にバックアップをおすすめします。Android 8.0 以上と新しい Android System WebView が必要です。対応する日本語名が未確認の頭防具2点は英語で表示します。
 
-安装包附带 SHA-256 校验文件。本工具为非官方玩家项目。[源码和第三方资料说明](https://github.com/fwffwj-sudo/mhgu-outfitter/tree/v0.5.0-beta.1)
+### English
+
+The offline app and web builder now support English, Simplified Chinese and Japanese. Tap the language icon in the header to switch. Saved sets, charms and your draft stay intact. Restart any unfinished search after switching languages. Install over Beta 1 to keep your data. Export a backup first. Requires Android 8.0+ and a recent Android System WebView. Two headgear names fall back to English in Japanese.
+
+[Source and credits](https://github.com/fwffwj-sudo/mhgu-outfitter/tree/v0.5.0-beta.2)

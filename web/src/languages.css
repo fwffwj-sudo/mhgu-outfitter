@@ -1,0 +1,77 @@
+/* Native select stays operable with touch, a keyboard and a screen reader. */
+.top .language{position:relative;min-width:42px;min-height:42px;justify-content:center}
+.language select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.language:focus-within{outline:2px solid var(--gold);border-radius:5px}
+.top .brand strong{font-weight:inherit}
+.top .brand,.utilities,.top nav button{white-space:nowrap}
+html:not([lang=zh-CN]) .top .brand{letter-spacing:0;font-size:17px}
+html:not([lang=zh-CN]) .gearname b{overflow-wrap:anywhere}
+html:not([lang=zh-CN]) .loaded .replace{min-width:0}
+html:not([lang=zh-CN]) .loaded .replace .gemName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+html:not([lang=zh-CN]) .planrow .wear b{overflow-wrap:anywhere}
+html:not([lang=zh-CN]) .sectionline h2,html:not([lang=zh-CN]) .equipment h2{letter-spacing:0}
+html[lang=en] .resist span{flex-direction:column;gap:2px}
+html[lang=en] .stats header{flex-wrap:wrap;min-height:52px;height:auto;padding-block:8px}
+html[lang=en] .statsgrid small{flex-wrap:wrap}
+html[lang=en] .statsgrid>div{min-width:0}
+html[lang=en] .gearlegend span:first-child:after{content:" · + Add jewel"}
+html[lang=ja] .gearlegend span:first-child:after{content:" · ＋で装着"}
+html[lang=en] .loaded .replace,html[lang=en] .tree .effect{overflow-wrap:anywhere}
+html[lang=en] .statsgrid .dual{overflow-wrap:anywhere}
+@media(min-width:1080px) and (max-width:1370px){
+ .top nav{margin-inline:auto;gap:8px}
+ .top .utilities{gap:11px}
+ .top .utilities .language span,.top .brand span{display:none}
+}
+@media(min-width:760px) and (max-width:1120px){
+ .top .utilities span,.top .brand span{display:none}
+ .top nav button{font-size:13px;padding:0 5px}
+ .top nav button svg.lucide{display:none}
+}
+@media(max-width:759px){
+ .top .brand span{display:none}
+ .top .utilities .language{margin-right:3px;color:#ffdc9f}
+ .top .utilities .language span{font-size:12px}
+ html:not([lang=zh-CN]) .miniresult{gap:4px}
+ html:not([lang=zh-CN]) .miniresult button{font-size:12px}
+ html:not([lang=zh-CN]) .gearlegend span:nth-child(3){display:none}
+ html:not([lang=zh-CN]) .equipment>header .tabs button{padding-inline:7px}
+ html:not([lang=zh-CN]) .equipment>header .gap{gap:6px}
+ html:not([lang=zh-CN]) .sectionline h2,.equipment h2{font-size:16px}
+ html:not([lang=zh-CN]) .auto .criteria .flex,html:not([lang=zh-CN]) .editorpanel footer{flex-wrap:wrap}
+ html:not([lang=zh-CN]) .auto .outputs>header .count{display:none}
+ html:not([lang=zh-CN]) .rank{gap:6px}
+}
+@media(min-width:760px){
+ html:not([lang=zh-CN]) .gearlegend span:first-child:after{content:none}
+}
+@media(max-width:540px){
+ .top.web-top .utilities span,.top .utilities .language span{display:none}
+ .top.web-top .utilities button svg,.top.web-top .utilities label svg{display:block}
+ .top.web-top .utilities .language{margin-right:0}
+ html:not([lang=zh-CN]) .top .utilities span{display:none}
+ html:not([lang=zh-CN]) .top .utilities .language span{display:block}
+}
+@media(max-width:480px){
+ html:not([lang=zh-CN]) .top.web-top .utilities .language span{display:none}
+ .top .utilities .language span{display:none}
+ html:not([lang=zh-CN]) .top .brand{font-size:15px}
+ html:not([lang=zh-CN]) .top.web-top .brand strong{display:none}
+ .top.web-top .brand .badge{width:28px}
+}
+@media(max-width:419px){
+ .top:not(.web-top) .utilities .language span{display:none}
+ .top:not(.web-top) .brand{font-size:15px}
+ .top.web-top .utilities .get-app{font-size:12px;padding-inline:6px}
+ html:not([lang=zh-CN]) .top .utilities button span,html:not([lang=zh-CN]) .top .utilities label:not(.language) span{display:none}
+ html:not([lang=zh-CN]) .actions .gold,html:not([lang=zh-CN]) .actions .examples{font-size:12px;padding-inline:6px}
+ html:not([lang=zh-CN]) .editorpanel footer button{font-size:12px;padding-inline:7px}
+}
+@media(max-width:365px){
+ .top.web-top .brand strong{display:none}
+ html:not([lang=zh-CN]) .top .brand strong{font-size:13px}
+ html:not([lang=zh-CN]) .equipment>header h2 svg,html:not([lang=zh-CN]) .actions svg.lucide-book-open{display:none}
+ html:not([lang=zh-CN]) .equipment>header h2{font-size:14px}
+ html:not([lang=zh-CN]) .top nav button{font-size:11px}
+ html:not([lang=zh-CN]) .sectionline .link{font-size:12px}
+}

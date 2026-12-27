@@ -2,7 +2,7 @@
 
 [直接打开网页版](https://fwffwj-sudo.github.io/mhgu-outfitter/)，或在本地双击上一级目录的 [MHGU配装器.html](../MHGU配装器.html)。配装计算在本机完成，不需要启动开发服务器。在线页面和本地文件各自存储草稿，请通过备份迁移。
 
-顶部「下载 APP」打开独立的安卓介绍页，支持 [中文](https://fwffwj-sudo.github.io/mhgu-outfitter/download/)、[日本語](https://fwffwj-sudo.github.io/mhgu-outfitter/download/ja/) 和 [English](https://fwffwj-sudo.github.io/mhgu-outfitter/download/en/)。原来的配装页面保留在当前标签页。也可从「规则说明」直接下载 APK。网页配装器和本版 APK 的界面为简体中文。
+顶部「下载 APP」打开独立的安卓介绍页，支持 [中文](https://fwffwj-sudo.github.io/mhgu-outfitter/download/)、[日本語](https://fwffwj-sudo.github.io/mhgu-outfitter/download/ja/) 和 [English](https://fwffwj-sudo.github.io/mhgu-outfitter/download/en/)。原来的配装页面保留在当前标签页。也可从「规则说明」直接下载 APK。网页配装器和安卓 App 可在顶部切换中文、日语和英语。语言偏好与配装数据分别保存。
 
 ## 五个独立页面
 

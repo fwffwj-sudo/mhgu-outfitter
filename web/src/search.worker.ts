@@ -1,3 +1,4 @@
+import {tr} from './i18n.ts'
 import {createSearch,type Query,type Order,type Progress} from './search'
 import type {Catalog} from './engine'
 type Request={type:'start';catalog:string;query:Query;order:Order}|{type:'page';order:Order;rank:bigint}|{type:'pause'|'resume'}
@@ -8,7 +9,7 @@ let order:Order='高防御',rank=0n
 const pageSize=6n
 function fail(e:unknown){
  paused=true
- self.postMessage({error:e instanceof Error?e.message:'搜索出错，请重试'})
+ self.postMessage({error:e instanceof Error?e.message:tr('搜索出错，请重试')})
 }
 function update(force=false){
  if(!index)return

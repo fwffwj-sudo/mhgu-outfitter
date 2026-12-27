@@ -12,6 +12,12 @@ q=db.execute
 if q('pragma user_version').fetchone()[0]!=1 or q('pragma foreign_key_check').fetchone():
     raise RuntimeError('M01 版本或外键异常')
 data={'hash':hashlib.sha256(source.read_bytes()).hexdigest()}
+translations=json.loads((HERE.parent/'data/game_text.json').read_text('utf8'))
+translations['skills']={i:ja for i,ja in q('select id,ja from skill')}
+translations['charms']={i:en for i,en in q('select id,en from talisman')}
+assert len(translations['skills'])==len(translations['descriptions'])
+assert all(str(i) in translations['descriptions'] for i in translations['skills'])
+data['localized']=translations
 trees={k:dict(id=k,name=z,english=en,ja=j,aliases=[],steps=[]) for k,z,en,j in q('select id,zh,en,ja from skill_tree')}
 for k,term in q('select distinct tree_id,term from skill_alias order by tree_id,term'):
     trees[k]['aliases'].append(term)

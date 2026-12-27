@@ -59,7 +59,7 @@ try{
   await page.waitForLoadState()
   assert.equal(await page.locator('html').getAttribute('lang'),lang)
   assert.equal(await page.locator('nav [aria-current]').getAttribute('hreflang'),lang)
-  assert.equal(await page.locator('.web').evaluate(a=>a.href),site)
+  assert.equal(await page.locator('.web').evaluate(a=>a.href),site+'?lang='+lang.slice(0,2))
   for(const s of ['.apk','.qr','details>a'])assert.equal(await page.locator(s).getAttribute('href'),apk)
   assert.equal(await page.locator('code').textContent(),sha256)
   for(const width of sizes){
@@ -72,7 +72,7 @@ try{
   }
   assert.equal(await page.locator('.qr img').evaluate(im=>im.naturalWidth>0),true)
   await page.setViewportSize({width:390,height:844})
-  for(const [index,name] of ['jewel','results','spare'].entries()){
+  for(const [index,name] of ['jewel','results','charms'].entries()){
    await page.locator('.selector input').nth(index).tap()
    const view=page.locator('.phone .shot:visible')
    assert.equal(await view.count(),1)
