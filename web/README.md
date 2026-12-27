@@ -1,6 +1,6 @@
 # 猎装工坊 · MHGU 配装器 M04
 
-直接双击上一级目录的 [MHGU配装器.html](../MHGU配装器.html)。所有计算与数据都在本机，不需要启动开发服务器。若文件管理器只能预览 HTML，请用 Edge 或 Chrome 打开。已用 Windows 上的 Edge 临时配置测试本地文件。
+[直接打开网页版](https://fwffwj-sudo.github.io/mhgu-outfitter/)，或在本地双击上一级目录的 [MHGU配装器.html](../MHGU配装器.html)。配装计算在本机完成，不需要启动开发服务器。在线页面和本地文件各自存储草稿，请通过备份迁移。
 
 ## 五个独立页面
 
@@ -124,6 +124,7 @@ npm run dev
 ```
 
 ```powershell
+python ../sources.py --restore
 python ../test_m01.py
 npm run build
 npm test

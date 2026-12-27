@@ -1,0 +1,11 @@
+data/raw/
+MHGU-M*.zip
+out/*.sqlite-*
+.env
+.env.*
+*.local
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
