@@ -352,8 +352,11 @@ try{
  await click('重置')
  for(const [q,n] of [['弱特','弱点特效'],['超会心','超会心'],['洞悉+3','洞悉+3'],['利刃','利刃'],['匠','锋利度等级+2'],['斗魂','挑战者+2']])await pickSkill(q,n)
  await click('开始搜索')
- await click('暂停搜索')
- await check('.searchState',/已暂停/)
+ // This infeasible query can finish before the next click. Check its
+ // completed result here. The long search above tests pause and resume.
+ await loc('.searchState').filter({hasText:'已检查全部组合'}).waitFor({timeout:12000})
+ await page.getByText('当前条件下没有符合的配装',{exact:true}).waitFor()
+ assert.equal(await count(),0n)
  await click('重置')
  await click('库中全部')
  assert.equal(await btn('开始搜索').isDisabled(),true)

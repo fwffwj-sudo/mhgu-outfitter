@@ -12,6 +12,9 @@ import CharmImport from './CharmImport.vue'
 import Overview from './Overview.vue'
 import Sockets from './Sockets.vue'
 import {useColumns} from './columns'
+import {attachAndroid,saveAndroid} from './android'
+const android=import.meta.env.MODE==='android'
+let detachAndroid:(()=>void)|undefined
 const {grid,bounds,drag,dragging,nudge,resetWidth}=useColumns()
 const mobile=ref(innerWidth<760),narrow=ref(innerWidth<1080),mobileOpen=ref(false)
 const sections=['board','auto','charms','sets','help']
@@ -50,6 +53,15 @@ function routeChanged(){
  if(currentArea.value!==route())updatePage()
 }
 onMounted(()=>{
+ if(android)detachAndroid=attachAndroid(()=>{
+  if(pending.value){cancel();return true}
+  if(renaming.value){renaming.value=false;return true}
+  if(currentArea.value==='board'&&mobile.value&&mobileOpen.value){
+   mobileOpen.value=false;preview.value=null;scroll('row-'+slot.value);return true
+  }
+  if(currentArea.value==='charms'&&importOpen.value){importOpen.value=false;return true}
+  return false
+ })
  resize()
  window.history.scrollRestoration='manual'
  updatePage()
@@ -60,6 +72,7 @@ onMounted(()=>{
  document.addEventListener('focusout',keyboard)
 })
 onUnmounted(()=>{
+ detachAndroid?.()
  window.removeEventListener('hashchange',routeChanged)
  window.removeEventListener('resize',resize)
  window.visualViewport?.removeEventListener('resize',keyboard)
@@ -93,7 +106,7 @@ const setJSON=computed(()=>JSON.stringify(lib.value.sets))
 watch(()=>[lib.value.draft,lib.value.charms,lib.value.sets],()=>{
  if(blocked)return
  try{localStorage.setItem(key,'{"version":2,"charms":'+charmJSON.value+',"sets":'+setJSON.value+',"draft":'+JSON.stringify(f.value)+'}');warning.value=''}
- catch{warning.value='浏览器无法保存，请在离开前导出备份。'}
+ catch{warning.value=android?'本机存储写入失败，请在退出前导出备份。':'浏览器无法保存，请在离开前导出备份。'}
 })
 const result=computed(()=>calculate(db,f.value))
 const past=ref<Fit[]>([])
@@ -283,6 +296,10 @@ function merge(items:Charm[]){
 }
 function toggleImport(){importOpen.value=!importOpen.value;if(importOpen.value)scroll('importer')}
 function backup(){
+ if(android){
+  if(!saveAndroid(JSON.stringify(lib.value)))toast('备份通道尚未就绪，请稍后重试')
+  return
+ }
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(lib.value,null,2)],{type:'application/json'}))
  a.download='猎装工坊备份-'+new Date().toISOString().slice(0,10)+'.json'
@@ -457,12 +474,13 @@ const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...
   <h3 class="examplesTitle">示例配装</h3><div class="demogrid">
    <button class="choose demo" v-for="(x,i) in examples" @click="replace(x,true)"><Badge :part="(['head','chest','arms','legs'] as const)[i]"/><span class="detail"><b>{{x.name}}</b><small class="sub">{{captions[i]}}</small></span></button>
   </div>
-  <footer><small>备份包含全部护石、配装和当前草稿。更换浏览器或移动文件前请先导出。</small></footer>
+  <footer><small>备份包含全部护石、配装和当前草稿。{{android?'与网页版分开保存，换机或卸载前请先导出。':'更换浏览器或移动文件前请先导出。'}}</small></footer>
  </section>
  </section>
  <section v-else class="pagebody">
  <div class="sectionline flex" id="help"><h2><CircleHelp/>规则说明</h2><button class="link" @click="go('board')"><ArrowLeft/>返回配装台</button></div>
  <section class="panel rules">
+ <article v-if="android"><b>安卓离线版</b><p>装备库和配装搜索都在本机运行。迁移存档时，先在原设备「导出备份」，再在这里「恢复备份」并选择 JSON 文件。恢复会覆盖当前存档，卸载前请先导出。</p></article>
 <article><b>自动配装</b><p>按实际效果匹配目标，同技能系更高档也满足。沿用手动页的武器、等级与猎人性别。锁定防具保留当前等级，其余按满级，所有部位重新装珠。默认仅采用护石库中的记录。</p></article>
 <article><b>搜索范围</b><p>按防具和护石组合去重，每组保留余孔最多的一种插法。装饰珠可重复使用，不限制素材、珠子库存和任务进度。搜索不设套数与时限，可暂停后继续。防御力或余孔相同，按另一项从高到低排列。搜索完成前为阶段排名。</p></article>
 <article><b>穿戴与珠孔</b><p>点击部位更换装备。武器决定剑士或射手，头部按单件限制处理。新装备默认满级，可逐件降级。点带加号的空孔，再点候选珠子即可装入。多孔珠的格子会相连。点已装珠子可以替换或卸下，珠孔仅限同一部位使用。</p></article>
@@ -473,7 +491,7 @@ const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...
 <article><b>数据边界</b><p>基础面板只合计装备本身，不推算战斗伤害与条件增益。效果列表展示已发动和复合包含的技能，不按武器过滤。护石库可导出本机全量备份，不校验整颗护石的随机生成条件。数据来自 M01 社区资料库。</p></article>
  </section>
  </section>
- <div class="bottom"><Badge part="crest"/>MHGU　·　猎装工坊　/　v0.4.0</div>
+ <div class="bottom"><Badge part="crest"/>MHGU　·　猎装工坊　/　{{android?'安卓版 0.5.0 β1':'v0.4.0'}}</div>
 </main>
 <div class="toast" role="status" v-if="note">{{note}}</div>
 </template>

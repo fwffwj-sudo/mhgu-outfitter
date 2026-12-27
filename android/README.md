@@ -1,0 +1,44 @@
+# 猎装工坊 · Android 0.5.0 Beta 1
+
+[直接下载 APK](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.1/MHGU-0.5.0-beta.1.apk)　·　[发布页和 SHA-256](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/tag/v0.5.0-beta.1)　·　[配装操作说明](../web/README.md)　·　[资料与授权说明](../docs/THIRD_PARTY_NOTICES.txt)
+
+<a href="https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.1/MHGU-0.5.0-beta.1.apk"><img src="install.png" width="192" alt="扫码下载安卓测试版"></a>
+
+## 安装与存档
+
+1. 用安卓手机浏览器下载 APK，打开文件并按系统提示安装「猎装工坊」。最低系统版本为 Android 8.0。配装计算需要较新的 Android System WebView。若出现启动提示，先检查系统 WebView 是否已启用并更新。
+2. 首次启动即可断网使用。底栏分为配装台、自动配装、护石库、我的配装、规则说明。点空孔就能在装备下方选珠，系统返回键可收起候选或回到上一页。
+3. 要带入原始存档，在原网页或本地 HTML 点「导出备份」，把 JSON 传到手机，在 App 右上角点「恢复备份」。核对护石及配装数量，确认后会覆盖 App 当前护石、配装和草稿。反向迁移也用这两个按钮。
+4. 只想追加护石时，到护石库点「批量导入」，粘贴或读取 UTF-8 的 CSV、TSV、TXT，检查预览后点「合并到护石库」。
+5. 存档仅在本应用内自动保存。升级请使用同一签名的后续 APK 覆盖安装，换机、卸载和清除应用数据前先把备份导出到独立位置。未完成的自动搜索在应用进程退出后需要重新开始。
+
+| 点孔装珠 | 按防御查看装珠 | 按余孔排序 |
+|:---:|:---:|:---:|
+| <img src="screens/jewel.png" width="245" alt="配装台点孔选珠"> | <img src="screens/results.png" width="245" alt="自动配装结果及装珠明细"> | <img src="screens/spare.png" width="245" alt="余孔排序"> |
+
+## 离线实现
+
+- 前端使用 [web](../web/) 的 Android 构建模式，复用中文数据库导出、Vue 页面、计算器、搜索 Worker 和 v2 存档格式。页面、脚本、样式与运行用数据都打入 APK，安装和启动不依赖 GitHub Pages。
+- [MainActivity](src/main/java/io/github/fwffwj_sudo/mhgu/MainActivity.java) 在系统 WebView 内只响应固定本地来源的入口及静态资源，禁止网络请求、外部导航和直接文件访问。清单没有申请联网、相机或存储权限。
+- 系统文件选择器只处理用户指定的文档。导入使用网页端统一校验。导出通过限制来源的消息端口把 JSON 交给 Android 文件保存器。备份上限为 8 MB。
+- 应用 ID 为 `io.github.fwffwj_sudo.mhgu`，本版 versionCode 为 5001，目标 API 35。签名证书 SHA-256 为 `73973ade37c9b72cb99e83979182627d82cf9bd5e227e8c634106e8bc3e196f2`。
+
+## 从源码构建
+
+使用 Python 3.10+、Node.js 22.13+ 或 24、JDK 17 或 21、Android SDK Platform 35 和 Build-Tools 35.0.0。设置 `JAVA_HOME` 和 `ANDROID_HOME` 后在仓库根目录执行以下命令。
+
+```sh
+npm --prefix web ci
+python android/build_apk.py
+```
+
+脚本读取仓库提供的 SQLite，执行类型检查、Vite 构建、aapt2、javac、D8、zipalign 和 apksigner，并校验签名及包内文件。安装好依赖后可离线构建。输出位于 `android/build/outputs/`。只调试原生代码时可用 `--reuse-page` 复用上次安卓前端，不会改动网页发布目录。
+
+第一次构建会在仓库外生成本机签名材料。Windows 默认使用 `%LOCALAPPDATA%\MHGU-Outfitter\signing`，其他平台默认使用 `~/.local/share/MHGU-Outfitter/signing`。也可用 `MHGU_SIGN_DIR` 指定私有目录。妥善离线备份该目录，不要上传。自行生成的签名无法覆盖安装公开测试包。
+
+## 本轮验证
+
+- Android 15 模拟器，WebView 124，飞行模式。检查首次启动、选珠与返回键、JSON 导入与导出、CSV 追加护石、自动搜索、余孔排序、导入手动页、横竖屏和强制停止后重开。覆盖安装使用了同一签名。
+- 以测试存档的两颗护石搜索「弱点特效＋超会心」，全量完成后按防御排序首套防御 952，按余孔排序首套留 12 孔。结果会随武器、护石和限制条件而变化。
+- 用浏览器版恢复 App 存档，重开再导出，比较 4 颗护石、2 套配装和草稿的所有 JSON 字段。再将该文件恢复到清空测试数据的 App，重开核对。
+- 共用逻辑通过 1,985 组独立计算对照、20,296 套穷举比对及 144 颗护石用例。浏览器执行五个页面和 11 种尺寸共 55 项布局检查。实体机、早期安卓版本及厂商定制系统仍待测试。

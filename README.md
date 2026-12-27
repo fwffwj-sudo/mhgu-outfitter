@@ -1,12 +1,14 @@
 # 猎装工坊 · MHGU 中文配装器
 
-**[直接打开手机和电脑网页版](https://fwffwj-sudo.github.io/mhgu-outfitter/)**　·　[操作说明](web/README.md)　·　[性能报告](web/M04.md)　·　[第三方资料和署名](docs/THIRD_PARTY_NOTICES.txt)
+**[下载安卓离线版 APK](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.1/MHGU-0.5.0-beta.1.apk)**　·　[安卓说明](android/README.md)　·　[手机和电脑网页版](https://fwffwj-sudo.github.io/mhgu-outfitter/)　·　[操作说明](web/README.md)　·　[性能报告](web/M04.md)　·　[第三方资料和署名](docs/THIRD_PARTY_NOTICES.txt)
 
-<a href="https://fwffwj-sudo.github.io/mhgu-outfitter/"><img src="docs/qr.png" width="164" alt="扫码打开配装器"></a>
+| 安卓离线版 · 0.5.0 Beta 1 | 浏览器版 · M04 |
+|:---:|:---:|
+| <a href="https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.1/MHGU-0.5.0-beta.1.apk"><img src="android/install.png" width="180" alt="扫码下载 APK"></a> | <a href="https://fwffwj-sudo.github.io/mhgu-outfitter/"><img src="docs/qr.png" width="180" alt="扫码打开网页"></a> |
 
-安卓手机可以扫码或用浏览器打开上面的链接。需要离线使用时，下载仓库根目录的 [MHGU配装器.html](MHGU配装器.html)，用能运行本地页面脚本的浏览器打开。
+安卓版支持首次启动离线使用，需 Android 8.0 或以上和较新的系统 WebView。[GitHub 测试发布页](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/tag/v0.5.0-beta.1) 提供安装包和 SHA-256 校验文件。电脑也可下载 [MHGU配装器.html](MHGU配装器.html)，用能运行本地页面脚本的浏览器打开。
 
-配装、草稿和护石库保存在当前浏览器。网页版、本地文件和其他设备各自保存数据。换设备时可先在原浏览器「导出备份」，再到手机「恢复备份」。恢复会覆盖目标浏览器的配装数据。不要把个人备份提交到公开仓库。
+App、网页版和本地 HTML 各自保存配装、草稿和护石库。迁移时，在原来的版本点「导出备份」，再到目标版本点「恢复备份」选择 JSON。**恢复将覆盖目标端存档，卸载或换机前请先导出。** 不要把个人备份提交到公开仓库。
 
 ## 开发进度
 
@@ -16,7 +18,7 @@
 | M02 至 M02.2 | 手动配装、护石管理、技能计算、独立页面和直接点孔装珠 |
 | M03 至 M03.1 | 护石库全量配装、逐部位插珠、按防御或余孔排序、导回手动页 |
 | M04 | 手机触控与横竖屏适配、大列表优化及性能回归。安卓实机测试待完成 |
-| 后续计划 | 安卓 App，优先复用现有数据库、计算与搜索逻辑，保留离线使用和备份迁移。尚未提供 APK |
+| M05 Beta 1 | [安卓离线 App](android/README.md)，共用装备库、界面与搜索逻辑，接入系统文件选择器、返回键和屏幕安全区域。已通过 Android 15 模拟器测试，待真机试用 |
 
 [里程碑标签](https://github.com/fwffwj-sudo/mhgu-outfitter/tags) 按本地各版本归档恢复。标签保留当时的文件范围，不包含第三方原始下载缓存。当前源码和网站发布配置以 main 分支为准。
 
@@ -25,7 +27,7 @@
 1. 在配装台点「＋」插珠，尝试替换、卸下和撤销，再查看技能点变化。
 2. 到护石库录入一颗护石。在自动配装中选「弱点特效」和「超会心」，用指定护石搜索。也可以先选「不带护石」。
 3. 按防御和余孔切换排序，翻页后导入手动配装，核对珠子和护石是否一致。
-4. 保存一套配装，横竖屏切换后刷新，再打开「我的配装」检查存档。
+4. 保存一套配装，横竖屏切换后退出重开，再到「我的配装」检查存档。
 
 ### 构建与发布
 
