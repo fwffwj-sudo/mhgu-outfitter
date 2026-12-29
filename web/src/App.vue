@@ -6,6 +6,8 @@ import {ScanSearch,Gem,BookMarked,CircleHelp,Pencil,Save,Undo2,Redo2,Trash2,Plus
 import {slots,parts,label,clone,blank,example,adapt,validate,calculate,capacity,sign,type Fit,type Slot,type Charm,type Gender} from './engine'
 import {aliases,db,charmKey,charmText,gear,key,match,readLibrary,treeIndex,type Library} from './data'
 import AutoPage from './AutoPage.vue'
+import SkillsPage from './SkillsPage.vue'
+import {BookOpenCheck} from 'lucide-vue-next'
 import Landscape from './Landscape.vue'
 import Badge from './Badge.vue'
 import Picker from './Picker.vue'
@@ -22,8 +24,8 @@ const downloadPage=(import.meta.env.DEV||location.protocol==='file:'?release.sit
 let detachAndroid:(()=>void)|undefined
 const {grid,bounds,drag,dragging,nudge,resetWidth}=useColumns()
 const mobile=ref(innerWidth<760),narrow=ref(innerWidth<1080),mobileOpen=ref(false)
-const sections=['board','auto','charms','sets','help']
-const pageNames=[tr('配装台'),tr('自动配装'),tr('护石库'),tr('我的配装'),tr('规则说明')]
+const sections=['board','auto','charms','sets','skills','help']
+const pageNames=[tr('配装台'),tr('自动配装'),tr('护石库'),tr('我的配装'),tr('技能查询'),tr('规则说明')]
 function route(){
  const page=location.hash.slice(2)
  return sections.includes(page)?page:'board'
@@ -356,7 +358,7 @@ const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...
   <div class="brand"><Badge part="crest"/><strong>{{tr('猎装工坊')}}</strong><span v-if="language==='zh'">MHGU</span></div>
   <nav :aria-label="tr('功能页面')">
    <button v-for="(section,i) in sections" :key="section" :class="{active:section===currentArea}" :aria-current="section===currentArea?'page':undefined" @click="go(section)">
-    <component :is="[LayoutPanelLeft,ScanSearch,Gem,BookMarked,CircleHelp][i]"/>{{pageNames[i]}}
+    <component :is="[LayoutPanelLeft,ScanSearch,Gem,BookMarked,BookOpenCheck,CircleHelp][i]"/>{{pageNames[i]}}
    </button>
   </nav>
   <div class="utilities">
@@ -499,6 +501,7 @@ const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...
   <footer><small>{{tr('备份包含全部护石、配装和当前草稿。{0}',android?tr('与网页版分开保存，换机或卸载前请先导出。'):tr('更换浏览器或移动文件前请先导出。'))}}</small></footer>
  </section>
  </section>
+ <SkillsPage v-else-if="currentArea==='skills'" :fit="f" @search="go('auto')"/>
  <section v-else class="pagebody">
  <div class="sectionline flex" id="help"><h2><CircleHelp/>{{tr('规则说明')}}</h2><button class="link" @click="go('board')"><ArrowLeft/>{{tr('返回配装台')}}</button></div>
  <section class="panel rules">
@@ -506,7 +509,8 @@ const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...
  <article v-else><b>{{tr('安卓离线版')}}</b><p>{{tr('首次打开也能离线配装。先在网页「导出备份」，再到 App「恢复备份」即可迁移数据。恢复会覆盖目标存档。')}}</p>
   <div class="get-links"><a :href="release.apk"><Download/>{{tr('直接下载 APK')}}</a><a :href="downloadPage" target="_blank" rel="noopener">{{tr('介绍与安装说明')}}</a></div>
  </article>
-<article><b>{{tr('自动配装')}}</b><p>{{tr('按实际效果匹配目标，同技能系更高档也满足。沿用手动页的武器、等级与猎人性别。锁定防具保留当前等级，其余按满级，所有部位重新装珠。默认仅采用护石库中的记录。')}}</p></article>
+<article><b>{{tr('自动配装')}}</b><p>{{tr('按实际效果匹配目标，同技能系更高档也满足。沿用手动页的武器、等级与猎人性别。锁定防具保留当前等级，其余按满级，所有部位重新装珠。默认只用库中护石，空库按不带护石搜索。')}}</p></article>
+<article><b>{{tr('技能优先级')}}</b><p>{{tr('能全部发动时保留全部目标。否则按列表从上到下尝试，保留已满足的高优先级技能，跳过冲突项后继续搜索。每次都重新选择防具和珠子，锁定、排除和护石范围始终生效。')}}</p></article>
 <article><b>{{tr('搜索范围')}}</b><p>{{tr('按防具和护石组合去重，每组保留余孔最多的一种插法。装饰珠可重复使用，不限制素材、珠子库存和任务进度。搜索不设套数与时限，可暂停后继续。防御力或余孔相同，按另一项从高到低排列。搜索完成前为阶段排名。')}}</p></article>
 <article><b>{{tr('穿戴与珠孔')}}</b><p>{{tr('点击部位更换装备。武器决定剑士或射手，头部按单件限制处理。新装备默认满级，可逐件降级。点带加号的空孔，再点候选珠子即可装入。多孔珠的格子会相连。点已装珠子可以替换或卸下，珠孔仅限同一部位使用。')}}</p></article>
 <article><b>{{tr('技能点数')}}</b><p>{{tr('正负点相加，达到门槛才发动，同系取达到的最高档。负点也可能发动负面技能。展开技能系可查每项来源和全部门槛。进度条仅表示当前档或首档进度。')}}</p></article>
@@ -516,7 +520,7 @@ const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...
 <article><b>{{tr('数据边界')}}</b><p>{{tr('基础面板只合计装备本身，不推算战斗伤害与条件增益。效果列表展示已发动和复合包含的技能，不按武器过滤。护石库可导出本机全量备份，不校验整颗护石的随机生成条件。数据来自 M01 社区资料库。')}}</p></article>
  </section>
  </section>
- <div class="bottom"><Badge part="crest"/>{{tr('MHGU　·　猎装工坊　/　{0}',android?tr('安卓版 0.5.0 β2'):'v0.4.0')}}</div>
+ <div class="bottom"><Badge part="crest"/>{{tr('MHGU　·　猎装工坊　/　{0}',android?tr('安卓版 0.5.0 β3'):'v0.4.0')}}</div>
 </main>
 <div class="toast" role="status" v-if="note">{{note}}</div>
 </template>

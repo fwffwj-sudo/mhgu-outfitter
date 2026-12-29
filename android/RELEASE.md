@@ -1,20 +1,21 @@
 ## 猎装工坊 · MHGU Outfitter · MHGU 装備工房
-[下载 APK / ダウンロード / Download APK](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.2/MHGU-0.5.0-beta.2.apk)　·　[中文说明](https://fwffwj-sudo.github.io/mhgu-outfitter/download/) · [日本語](https://fwffwj-sudo.github.io/mhgu-outfitter/download/ja/) · [English](https://fwffwj-sudo.github.io/mhgu-outfitter/download/en/)
+
+[下载 Beta 3 APK / ダウンロード / Download APK](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.3/MHGU-0.5.0-beta.3.apk) · [中文](https://fwffwj-sudo.github.io/mhgu-outfitter/download/) · [日本語](https://fwffwj-sudo.github.io/mhgu-outfitter/download/ja/) · [English](https://fwffwj-sudo.github.io/mhgu-outfitter/download/en/)
 
 ### 中文
 
-安卓离线版 Beta 2 和网页配装器都支持中文、日语、英语。App 首次启动匹配系统语言，顶部的翻译图标可随时切换。三种语言使用同一套装备数据和存档。切换语言会重载页面，未完成的搜索和输入需要重新开始。
+- 新增「技能查询」，可以按名字、别名或效果搜索，查看发动条件、技能点和复合来源，选好技能后直接带到自动配装。
+- 自动配装默认按列表顺序优先满足技能。用箭头调整顺序，冲突时保留高优先级目标，继续尝试后续目标。结果区会列出未满足的技能和点数，也可以选择「全部必需」。没有护石时默认按不带护石搜索。
+- 配装台默认用紧凑网格展示珠子，第一批 36 颗。筛选栏的布局按钮可切换详细列表。
 
-- 直接覆盖安装 Beta 1，保留配装和护石库。升级前建议先导出 JSON。网页版与 App 各自保存，可以通过导出和恢复迁移。
-- 装备、技能与装饰珠可跨语言检索。日语下两件缺少对应译名的头部防具沿用英文，自定义配装名保留原文。
-- 需 Android 8.0 及以上和较新的 Android 系统 WebView。已在 Android 15 模拟器中验证，其他机型仍待实测。
+使用同一签名，Beta 1 和 Beta 2 可直接覆盖安装。请先导出 JSON 备份。支持 Android 8.0+ 和较新的 Android 系统 WebView。已通过 Android 15 模拟器离线测试，实体机待验证。
 
 ### 日本語
 
-アプリとウェブ版で日本語、簡体字中国語、英語を選べます。上部の翻訳アイコンで切り替えます。端末内のデータはそのままで、検索は再実行が必要です。Beta 1 に上書きインストールできます。事前にバックアップをおすすめします。Android 8.0 以上と新しい Android System WebView が必要です。対応する日本語名が未確認の頭防具2点は英語で表示します。
+スキルの効果を検索し、目標に追加できます。装備検索では上から順に優先し、両立できないスキルを飛ばして次を試します。「すべて必須」も選べます。装飾品は一覧と詳細表示を切り替えられます。バックアップ後に Beta 1・2 に上書きインストールできます。
 
 ### English
 
-The offline app and web builder now support English, Simplified Chinese and Japanese. Tap the language icon in the header to switch. Saved sets, charms and your draft stay intact. Restart any unfinished search after switching languages. Install over Beta 1 to keep your data. Export a backup first. Requires Android 8.0+ and a recent Android System WebView. Two headgear names fall back to English in Japanese.
+Look up skill effects and add them as goals. Search now prioritizes goals from top to bottom. It skips conflicts, tries later goals and shows any unmet targets. Choose “Require all” for strict matching. The decoration picker opens in a compact grid with an optional detailed list. Back up your data and install over Beta 1 or 2.
 
-[Source and credits](https://github.com/fwffwj-sudo/mhgu-outfitter/tree/v0.5.0-beta.2)
+[Source and credits](https://github.com/fwffwj-sudo/mhgu-outfitter/tree/v0.5.0-beta.3)

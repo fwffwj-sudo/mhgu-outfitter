@@ -16,7 +16,7 @@ try{
  const shot=name=>page.screenshot({path:out+name+'.png'})
  const route=async index=>{
   await loc('nav button').nth(index).tap()
-  await loc('main[data-page="'+['board','auto','charms','sets','help'][index]+'"]').waitFor()
+  await loc('main[data-page="'+['board','auto','charms','sets','skills','help'][index]+'"]').waitFor()
   await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))))
  }
  const check=async key=>{
@@ -45,13 +45,13 @@ try{
   assert.equal(await loc('html').getAttribute('lang'),l)
   for(const width of [320,360,375,390,412,430,568,759,760,800,960,1080,1200,1440]){
    await page.setViewportSize({width,height:844})
-   for(const i of [0,1,2,3,4]){
+   for(const i of [0,1,2,3,4,5]){
     await route(i)
     if(width===390||width===320&&i<2)await shot(l+width+'-'+i)
     await check([l,width,i])
    }
   }
-  console.log(l,'70 route/size combinations',errors.slice(0,4))
+  console.log(l,'84 route/size combinations',errors.slice(0,4))
   await page.setViewportSize({width:390,height:844})
   await route(0)
   await loc('#row-weapon .socket').first().tap()

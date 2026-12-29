@@ -3,9 +3,11 @@ import {tr,comma} from './i18n.ts'
 import {computed,onBeforeUnmount,ref,watch,nextTick} from 'vue'
 import {ScanSearch,Search,ShieldCheck,Gem,LockKeyhole,ArrowRight,ArrowLeft,ChevronRight,ChevronLeft,Plus,Check,X,Ban,Square,RefreshCcw,Clock3,Sparkles,SlidersHorizontal,BookMarked,ChevronDown,Swords,AlertTriangle,LoaderCircle} from 'lucide-vue-next'
 import {calculate,clone,parts,slots,label,capacity,type Charm,type Fit,type Part,type Slot,type Step} from './engine'
-import {armorKey,charmId,stepsOf,verifyHit,type Query,type Page,type Progress} from './search'
-import {config as c,results,session} from './autoState'
-import {aliases,db,catalogText,charmText,gear,match,norm,treeIndex} from './data'
+import {armorKey,charmId,stepsOf,verifyHit,resolvedQuery,type Query,type Page,type Progress} from './search'
+import {config as c,results,session,toggleGoal} from './autoState'
+import {ArrowUp,ArrowDown,BookOpen,Minus} from 'lucide-vue-next'
+import {findEffects} from './effects'
+import {aliases,db,catalogText,charmText,gear,match,treeIndex} from './data'
 import Solver from './search.worker?worker&inline'
 import Badge from './Badge.vue'
 import Stone from './Stone.vue'
@@ -28,26 +30,21 @@ const last=(t:number)=>db.trees[t].steps.filter(x=>x.n>0).at(-1)!
 const common=computed(()=>[71,75,70,...(style.value==='射手'?[67,51,66]:[35,36,94]),72,77,82,83,18,78].map(last).filter(Boolean))
 const choices=computed(()=>{
  const filter=skillQuery.value.trim()
- const rows=filter?all.filter(s=>match(treeIndex[s.tree],filter)):expanded.value?all:common.value
- if(filter){
-  const term=norm(filter)
-  function score(s:Step){
-   if(norm(s.name)===term||db.stepNames[s.id]?.some(name=>norm(name)===term))return 3
-   if(norm(s.name).includes(term))return 2
-   return s.n===last(s.tree)?.n?1:0
-  }
-  rows.sort((a,b)=>score(b)-score(a)||a.tree-b.tree||a.n-b.n)
- }
- return rows
+ return filter?findEffects(filter).filter(s=>s.n>0):expanded.value?all:common.value
 })
 const shown=computed(()=>expanded.value?choices.value:choices.value.slice(0,skillQuery.value?12:6))
 const opposite=(s:Step)=>s.usage!=='通用'&&s.usage!==style.value
 const incompatible=computed(()=>selected.value.filter(opposite))
 function pickSkill(step:Step){
- const existing=selected.value.find(s=>s.tree===step.tree)
- if(existing)c.ids=c.ids.filter(id=>id!==existing.id)
- if(existing?.id!==step.id)c.ids.push(step.id)
+ toggleGoal(step,byId)
  skillQuery.value='';expanded.value=false
+}
+function move(index:number,delta:number){
+ const to=index+delta
+ if(to<0||to>=c.ids.length)return
+ const next=c.ids.slice()
+ next.splice(to,0,next.splice(index,1)[0])
+ c.ids=next
 }
 function preset(){c.ids=[last(71).id,last(75).id];skillQuery.value=''}
 function useManual(){
@@ -55,7 +52,7 @@ function useManual(){
  if(steps.length)c.ids=steps.map(s=>s.id)
 }
 function clear(){
- c.ids=[];skillQuery.value='';expanded.value=false;c.use='all';c.selected=[]
+ c.ids=[];c.priority=true;skillQuery.value='';expanded.value=false;c.use='all';c.selected=[]
  c.locks=[];c.exclude=[];c.sort='高防御';charmQuery.value='';setup.value=false
 }
 const library=computed(()=>props.charms.map(item=>({item,key:charmId(item),text:charmText(item)})))
@@ -63,7 +60,8 @@ const charmLimit=ref(24)
 watch(charmQuery,()=>charmLimit.value=24)
 const filtered=computed(()=>!charmQuery.value.trim()?library.value:library.value.filter(x=>match(x.text+' '+aliases(db.charms[x.item.grade]).join('|')+' '+x.item.skills.map(([t])=>treeIndex[t]).join(' '),charmQuery.value)))
 const checked=computed(()=>new Set(c.selected))
-const using=computed<(Charm|null)[]>(()=>c.use==='none'?[null]:c.use==='all'?props.charms:library.value.filter(x=>checked.value.has(x.key)).map(x=>x.item))
+const sourceMode=computed(()=>!props.charms.length?'none':c.use)
+const using=computed<(Charm|null)[]>(()=>sourceMode.value==='none'?[null]:c.use==='all'?props.charms:library.value.filter(x=>checked.value.has(x.key)).map(x=>x.item))
 const blocked=computed(()=>!c.ids.length?tr('请先选择目标技能'):!using.value.length?props.charms.length?tr('请选择至少一颗护石'):tr('护石库为空，可先录入或选择不带护石'):'')
 c.locks=c.locks.filter(p=>props.base.armor[p]&&!c.exclude.includes(armorKey(p,props.base.armor[p]!.id)))
 if(c.selected.length){
@@ -87,7 +85,7 @@ function excludeName(k:string){
  return label[p as Part]+' · '+db.armor[p as Part][+id].name
 }
 const fingerprint=computed(()=>JSON.stringify([props.base.type,props.base.weapon,props.base.sex,
- c.ids,using.value.map(charmId),c.locks.map(p=>[p,props.base.armor[p]]),c.exclude]))
+ c.ids,c.priority,using.value.map(charmId),c.locks.map(p=>[p,props.base.armor[p]]),c.exclude]))
 const running=computed(()=>c.status==='running')
 const hits=computed(()=>results.value?.hits??[])
 const start=computed(()=>results.value?.start??0n)
@@ -128,7 +126,7 @@ function query():Query{
  const b=clone(props.base)
  b.charm=null
  for(const s of slots)b.jewels[s]=[]
- return clone({base:b,goals:c.ids,charms:using.value,locks:c.locks,exclude:c.exclude})
+ return clone({base:b,goals:c.ids,priority:c.priority,charms:using.value,locks:c.locks,exclude:c.exclude})
 }
 function fail(message:string){
  resetResults();c.status='error';c.issue=message
@@ -150,7 +148,8 @@ function run(){
      if(msg.progress.done)c.status='done'
     }
     if(msg.page&&msg.page.order===c.sort){
-     for(const h of msg.page.hits)verifyHit(db,data,h.fit)
+     const effective=resolvedQuery(data,c.progress)
+     for(const h of msg.page.hits)verifyHit(db,effective,h.fit)
      results.value=msg.page;c.show=msg.focus
     }
    }catch(e){fail(e instanceof Error?e.message:tr('结果校验失败'))}
@@ -163,8 +162,11 @@ function run(){
 const hit=computed(()=>hits.value[c.show])
 const outfit=computed(()=>hit.value?.fit)
 const stats=computed(()=>outfit.value?calculate(db,outfit.value):null)
-const additions=computed(()=>Object.values(stats.value?.active??{}).filter(s=>!selected.value.some(t=>t.tree===s.tree&&s.n>0)))
-const message=computed(()=>({
+const reached=computed(()=>selected.value.filter(s=>(stats.value?.effects[s.tree]?.n??0)>=s.n))
+const missed=computed(()=>selected.value.filter(s=>!reached.value.includes(s)))
+const additions=computed(()=>Object.values(stats.value?.active??{}).filter(s=>!reached.value.some(t=>t.tree===s.tree&&s.n>0)))
+const message=computed(()=>running.value&&c.progress?.tested!==undefined&&!c.progress.matched?
+ tr('核对优先级 {0}/{1}',c.progress.tested+1,c.ids.length):({
  idle:tr('等待搜索'),running:tr('正在搜索全部组合'),cancelled:tr('已暂停，可继续搜索'),done:tr('已检查全部组合'),error:tr('搜索失败')
 })[c.status])
 const names=(fit:Fit,s:Slot)=>{
@@ -181,8 +183,8 @@ function description(f:Fit,s:Slot){
 function loadFit(){
  if(!outfit.value||c.fingerprint!==fingerprint.value)return
  try{
-  const f=verifyHit(db,query(),outfit.value).fit
-  f.name=(tr('自配 · ')+selected.value.slice(0,3).map(x=>x.name).join(' + ')+' #'+(position.value+1n)).slice(0,48)
+  const f=verifyHit(db,resolvedQuery(query(),c.progress),outfit.value).fit
+  f.name=(tr('自配 · ')+reached.value.slice(0,3).map(x=>x.name).join(' + ')+' #'+(position.value+1n)).slice(0,48)
   emit('load',f)
  }catch(e){fail(e instanceof Error?e.message:tr('导入前校验未通过'))}
 }
@@ -218,8 +220,22 @@ function reason(s:Step){
     <button class="link" v-if="c.ids.length" @click="c.ids=[]">{{tr('清空技能')}}</button>
     <button class="link" v-else :disabled="!Object.values(calculate(db,base).active).some(s=>s.n>0)" @click="useManual">{{tr('沿用手动页技能')}}</button>
    </div>
-   <div class="tokens goals" v-if="selected.length">
-    <button v-for="s in selected" :key="s.id" :title="tr('移除 ')+s.name" @click="pickSkill(s)">{{s.name}}<X/></button>
+   <div class="goal-policy" v-if="selected.length">
+    <div class="tabs">
+     <button :class="{on:c.priority}" :aria-pressed="c.priority" @click="c.priority=true">{{tr('按优先级')}}</button>
+     <button :class="{on:!c.priority}" :aria-pressed="!c.priority" @click="c.priority=false">{{tr('全部必需')}}</button>
+    </div>
+    <small>{{c.priority?tr('从上到下优先满足，冲突时跳过该项再试下一项。'):tr('只列出同时满足所有目标的配装。')}}</small>
+    <ol class="ordered-goals">
+     <li v-for="(s,i) in selected" :key="s.id">
+      <span class="goal-order">{{i+1}}</span><b :title="s.desc">{{s.name}}</b>
+      <template v-if="c.priority&&selected.length>1">
+       <button :aria-label="tr('上移 {0}',s.name)" :disabled="i===0" @click="move(i,-1)"><ArrowUp/></button>
+       <button :aria-label="tr('下移 {0}',s.name)" :disabled="i===selected.length-1" @click="move(i,1)"><ArrowDown/></button>
+      </template>
+      <button :aria-label="tr('移除 ')+s.name" @click="pickSkill(s)"><X/></button>
+     </li>
+    </ol>
    </div>
    <label class="search"><Search/><input type="search" v-model="skillQuery" @keydown.enter="skillQuery&&choices[0]&&pickSkill(choices[0])" @input="expanded=false" :placeholder="tr('搜索技能或别名，如弱特、匠、看破')" :aria-label="tr('搜索技能')"></label>
    <div class="tokens suggestions">
@@ -228,17 +244,20 @@ function reason(s:Step){
     </button>
     <small v-if="!choices.length">{{tr('没有匹配的发动技能')}}</small>
    </div>
-   <button v-if="!skillQuery||choices.length>12" class="link allskills" @click="expanded=!expanded">{{expanded?tr('收起'):skillQuery?tr('展开全部匹配'):tr('全部技能')}}<ChevronDown/></button>
+   <div class="skill-links">
+    <button v-if="!skillQuery||choices.length>12" class="link allskills" @click="expanded=!expanded">{{expanded?tr('收起'):skillQuery?tr('展开全部匹配'):tr('全部技能')}}<ChevronDown/></button>
+    <button class="link push" @click="emit('go','skills')"><BookOpen/>{{tr('查技能效果')}}</button>
+   </div>
    <p v-if="incompatible.length" class="issueText">{{tr('{0} 与当前武器类别不符，仍按技能效果搜索。',incompatible.map(x=>x.name).join(comma))}}</p>
   </section>
   <section>
-   <div class="flex"><h3>{{tr('护石来源')}} <small>{{c.use==='none'?tr('无护石'):using.length+tr(' 颗')}}</small></h3><button class="link" @click="emit('go','charms')">{{tr('管理护石')}}<ChevronRight/></button></div>
+   <div class="flex"><h3>{{tr('护石来源')}} <small>{{sourceMode==='none'?tr('无护石'):using.length+tr(' 颗')}}</small></h3><button class="link" @click="emit('go','charms')">{{tr('管理护石')}}<ChevronRight/></button></div>
    <div class="tabs sources">
-    <button v-for="(mode,i) in (['all','selected','none'] as const)" :class="{on:c.use===mode}" @click="c.use=mode">{{[tr('库中全部'),tr('指定护石'),tr('不带护石')][i]}}</button>
+    <button v-for="(mode,i) in (['all','selected','none'] as const)" :class="{on:sourceMode===mode}" :disabled="!charms.length&&mode!=='none'" @click="c.use=mode">{{[tr('库中全部'),tr('指定护石'),tr('不带护石')][i]}}</button>
    </div>
-   <template v-if="c.use!=='none'">
-    <div class="infoBox" v-if="!charms.length">{{tr('库中还没有护石。请先录入，或选「不带护石」。')}}<button class="link" @click="emit('go','charms')">{{tr('去录入')}}<ArrowRight/></button></div>
-    <template v-else-if="c.use==='selected'">
+   <div class="infoBox" v-if="!charms.length">{{tr('护石库为空，本次不带护石。')}}<button class="link" @click="emit('go','charms')">{{tr('去录入')}}<ArrowRight/></button></div>
+   <template v-else-if="sourceMode!=='none'">
+    <template v-if="c.use==='selected'">
      <label class="search"><Search/><input type="search" v-model="charmQuery" :placeholder="tr('筛选库中护石')"></label>
      <label class="pickCharm" v-for="entry in filtered.slice(0,charmLimit)" :key="entry.key"><input type="checkbox" v-model="c.selected" :value="entry.key">
       <span>{{entry.text}}</span><small>{{tr('{0} · {1} 孔',db.charms[entry.item.grade].name,entry.item.slots)}}</small>
@@ -289,11 +308,21 @@ function reason(s:Step){
    </template>
    <template v-else-if="running"><h2>{{tr('正在匹配装备与装饰珠')}}</h2><p>{{tr('可随时暂停或继续，已找到的方案会保留。')}}</p></template>
    <template v-else-if="c.status==='error'"><h2>{{tr('未能完成搜索')}}</h2><p>{{c.issue}}</p></template>
+   <template v-else-if="c.status==='done'&&c.priority"><h2>{{tr('当前限制下没有一项目标能发动')}}</h2>
+    <p>{{tr('可降低技能档位、更换护石或解除部位限制后再试。')}}</p>
+    <button class="outline" @click="jumpTo(criteriaBox)">{{tr('调整目标')}}</button>
+   </template>
    <template v-else><h2>{{c.status==='done'?tr('当前条件下没有符合的配装'):tr('搜索未完成，暂未找到配装')}}</h2>
     <p>{{c.status==='done'?tr('可以检查锁定部位、排除项，或调整目标技能。'):tr('可以继续搜索，或调整条件后重搜。')}}</p>
+    <button v-if="c.status==='done'&&selected.length>1" class="outline" @click="c.priority=true;run()">{{tr('改按优先级搜索')}}</button>
    </template>
   </div>
   <template v-else>
+   <div class="partial" v-if="missed.length">
+    <b>{{tr('按优先级达成 {0}/{1}',reached.length,selected.length)}}</b>
+    <button class="link" @click="jumpTo(criteriaBox)">{{tr('调整顺序')}}</button>
+    <p>{{tr('未达成')}} · {{missed.map(s=>s.name).join(comma)}}</p>
+   </div>
    <div class="resultTools flex">
     <div class="turn">
      <button class="link" @click="request(0n)" :disabled="!start&&!outdated&&!c.show">{{tr('首页')}}</button>
@@ -324,7 +353,8 @@ function reason(s:Step){
     <button class="primary adopt" @click="loadFit">{{tr('导入手动配装')}}<ArrowRight/></button>
    </div>
    <div class="achieved">
-    <span v-for="s in selected" :title="s.desc"><Check/><b>{{stats.effects[s.tree].name}}</b> {{reason(s)}}</span>
+    <span v-for="s in reached" :title="s.desc"><Check/><b>{{stats.effects[s.tree].name}}</b> {{reason(s)}}</span>
+    <span v-for="s in missed" class="miss" :title="s.desc"><Minus/><b>{{s.name}}</b> {{db.trees[s.tree].name}} {{stats.points[s.tree]??0}} / {{s.n}}</span>
    </div>
    <div class="planrows">
     <div class="planrow keyrow"><span>{{tr('部位与装备')}}</span><span>{{tr('装饰珠位置')}}</span></div>

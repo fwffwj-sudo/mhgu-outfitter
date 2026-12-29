@@ -3,11 +3,16 @@ import {blank,calculate,capacity,clone,parts,possible,slots,validate,validateCha
 
 export type Query={
  base:Fit; goals:number[]; charms:(Charm|null)[]; locks:Part[]; exclude:string[]
+ priority?:boolean
 }
 export type Hit={fit:Fit;defense:number;left:number;changes:number;bad:number;used:number}
-export type Progress={nodes:number;checks:number;found:bigint;ms:number}
+export type Progress={nodes:number;checks:number;found:bigint;ms:number;tested?:number;matched?:number[]}
 export type Order='高防御'|'多余孔'|'少换装'
 export type Page={start:bigint;total:bigint;hits:Hit[];order:Order}
+export function resolvedQuery(q:Query,progress?:Progress|null):Query{
+ if(!q.priority||!progress?.matched)return q
+ return {...q,goals:progress.matched,priority:false}
+}
 type Plan=Pair[]
 type Piece={a:Armor;lv:number;def:number;points:Pair[]}
 type Frame={pools:Piece[][];mult:number[];secret:boolean;double:boolean}
@@ -347,7 +352,7 @@ class Ranked {
 
 // Work in disjoint groups across ALL ways to obtain an effect, including
 // composite skills. Two different routes never count the same equipment twice.
-function* enumerate(db:Catalog,q:Query,rank:Ranked,progress:Progress){
+function* enumerate(db:Catalog,q:Query,rank:Ranked,progress:Progress,probe?:{found:boolean}){
  const goals=goalsOf(db,q.goals)
  const alternatives=routes(db,goals)
  const trees=[...new Set(alternatives.flat().map(x=>x[0]))]
@@ -429,7 +434,7 @@ function* enumerate(db:Catalog,q:Query,rank:Ranked,progress:Progress){
   const picked:Group[]=[]
   const total=Array(dim).fill(0) as number[]
   const extra=Array(dim).fill(0) as number[]
-  const joint=new Map<number,number[]>()
+  const joint=new Map<number|string,number[]>()
   let charm:Charm|null=null,choices:(Charm|null)[]=[]
   // A unique remaining source must meet its own threshold. Count it only
   // once even if several effects are provided by that source.
@@ -447,18 +452,20 @@ function* enumerate(db:Catalog,q:Query,rank:Ranked,progress:Progress){
     if(only===-1)return false
     if(only>=0)forced[only]=Math.max(forced[only],n)
    }
-   if(dim>30)return true
    for(let i=0;i<dim;i++)if(forced[i]){
     mask|=1<<i
     weight+=(forced[i]-plus-total[i])*data.weights[i]
    }
    if(weight<=space*60)return true
-   let bound=joint.get(mask)
+   // Do not lose the joint slot bound on large queries with many compound
+   // routes. A 32-bit mask alone would alias different sets of required trees.
+   const key=dim<=30?mask:forced.map(n=>n?1:0).join('')
+   let bound=joint.get(key)
    if(!bound){
     bound=Array<number>(6).fill(0)
     for(let p=4;p>=0;p--)bound[p]=bound[p+1]+Math.max(...groups[p].map(g=>
      g.values.reduce((n,v,i)=>n+(forced[i]?v*data.weights[i]:0),60*g.holes*mult[p+1])))
-    joint.set(mask,bound)
+    joint.set(key,bound)
    }
    return weight<=space*60+bound[depth]
   }
@@ -555,6 +562,13 @@ function* enumerate(db:Catalog,q:Query,rank:Ranked,progress:Progress){
    if(depth===5){
     progress.checks++
     const left=solveFit(makeFit(q.base,charm,picked.map(g=>g.items[0])),total,extra,gemTick)
+    if(left>=0&&probe){
+     // A verified witness is enough for feasibility. Stop before building
+     // ranking histograms, even for a very common single skill.
+     probe.found=true
+     yield
+     return null
+    }
     if(left>=0)result=end(left)
    }else{
     const scale=mult[depth+1]
@@ -617,6 +631,30 @@ function* enumerate(db:Catalog,q:Query,rank:Ranked,progress:Progress){
   for(const m of [...memo,...intern])m.clear()
  }
 }
+// Search exactly once in the common case. Only after proving the entire
+// request infeasible do we choose the lexicographically best goal vector.
+// Each probe starts from all allowed gear, never the previous witness. A
+// rejection is safe because additional goals cannot enlarge the feasible set.
+function* solve(db:Catalog,q:Query,rank:Ranked,progress:Progress){
+ yield* enumerate(db,q,rank,progress)
+ if(rank.count||!q.priority||q.goals.length<2)return
+ const keep:number[]=[]
+ for(const [i,id] of q.goals.entries()){
+  progress.tested=i
+  yield
+  // The full request was already tested.
+  if(i===q.goals.length-1&&keep.length===i)break
+  const probe={found:false}
+  for(const _ of enumerate(db,{...q,goals:[...keep,id]},rank,progress,probe)){
+   if(probe.found){keep.push(id);break}
+   yield
+  }
+ }
+ progress.tested=q.goals.length
+ progress.matched=keep
+ if(keep.length)yield* enumerate(db,{...q,goals:keep},rank,progress)
+}
+
 // A resumable search owns the compact rank index. Only a requested window
 // of actual fits ever crosses the worker boundary.
 export function createSearch(db:Catalog,query:Query){
@@ -627,7 +665,7 @@ export function createSearch(db:Catalog,query:Query){
  for(const c of q.charms)if(c!==null)validateCharm(db,c)
  const rank=new Ranked()
  const progress:Progress={nodes:0,checks:0,found:0n,ms:0}
- const it=enumerate(db,q,rank,progress)
+ const it=solve(db,q,rank,progress)
  let done=false
  return {
   advance(ms=50){
@@ -637,6 +675,6 @@ export function createSearch(db:Catalog,query:Query){
    progress.found=rank.count
    return {...progress,done}
   },
-  page(order:Order,start=0n,size=12){return rank.page(db,q,order,start,size)}
+  page(order:Order,start=0n,size=12){return rank.page(db,resolvedQuery(q,progress),order,start,size)}
  }
 }

@@ -16,11 +16,13 @@ function display(item:{name:string},en:string,ja:string,extra:string[]=[]){
  if(language!=='zh')item.name=language==='ja'&&ja?ja:en
 }
 const words=db.localized
+export const descriptions=new Map<number,string[]>()
 for(const tree of Object.values(db.trees)){
  display(tree,tree.english,tree.ja)
  tree.aliases.push(...aliases(tree))
  for(const step of tree.steps){
   display(step,step.en,words.skills[step.id])
+  descriptions.set(step.id,[step.desc,...words.descriptions[step.id]])
   tree.aliases.push(...aliases(step))
   if(language!=='zh')step.desc=words.descriptions[step.id][language==='ja'?1:0]
  }

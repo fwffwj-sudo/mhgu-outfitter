@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {tr,slotSuffix,language} from './i18n.ts'
 import {ref,computed,watch,nextTick,onUnmounted} from 'vue'
-import {Search,Trash2,Plus,ChevronsDown,ChevronsUp,X,Check,Gem,ChevronRight} from 'lucide-vue-next'
+import {Search,Trash2,Plus,ChevronsDown,ChevronsUp,X,Check,Gem,ChevronRight,LayoutGrid,Rows3} from 'lucide-vue-next'
 import {label,possible,wholeSet,fillSet,clone,sign,adapt,type Fit,type Slot,type Charm} from './engine'
 import {aliases,db,match,charmText,charmKey,treeIndex} from './data'
 import Badge from './Badge.vue'
@@ -22,6 +22,15 @@ const dest=computed(()=>{
  return label[props.slot]+(j?tr(' · 替换')+j.name:available.value?tr(' · 可用 ')+available.value+slotSuffix(available.value):tr(' · 无空孔'))
 })
 const type=ref(props.fit.type),q=ref(''),min=ref(0),limit=ref(8),rare=ref(0),long=ref(false)
+const densityKey='mhgu-workshop.jewelGrid'
+const dense=ref(true)
+try{dense.value=localStorage.getItem(densityKey)!=='list'}catch{}
+const batch=computed(()=>isGem.value?36:8)
+function toggleGrid(){
+ dense.value=!dense.value
+ try{localStorage.setItem(densityKey,dense.value?'grid':'list')}catch{}
+ backToStart()
+}
 const head=ref<HTMLElement>()
 const pool=ref<HTMLDivElement>()
 const priority=[2765,2773,2762,2667,2700,2702,2763,2774,2766,2764,2668,2669]
@@ -72,9 +81,10 @@ function backToStart(){
 watch(()=>props.focusId,()=>{q.value=props.filter;min.value=0;rare.value=0;backToStart()},{flush:'post'})
 watch(()=>props.fit.type,v=>{type.value=v})
 watch(mode,()=>{q.value='';min.value=0;rare.value=0;type.value=props.fit.type;long.value=false})
-watch([q,min,rare,type,()=>props.slot,mode],()=>{limit.value=8;emit('preview',null);backToStart()})
+watch([q,min,rare,type,()=>props.slot,mode],()=>{limit.value=batch.value;emit('preview',null);backToStart()})
+limit.value=batch.value
 watch(available,n=>{if(isGem.value&&min.value>n)min.value=0})
-function toggleLong(){if(long.value)backToStart();long.value=!long.value;limit.value=long.value&&phone.value?24:8}
+function toggleLong(){if(long.value)backToStart();long.value=!long.value;limit.value=long.value&&phone.value?Math.max(batch.value,24):batch.value}
 function plan(r?:Row,full=false){
  const f=clone(props.fit),s=props.slot
  if(props.gem!==undefined)f.jewels[s].splice(props.gem,1,...(r?[r.id]:[]))
@@ -109,7 +119,7 @@ function peek(r:Row,full=false){
 }
 </script>
 <template>
-<section class="panel picker" ref="pool">
+<section class="panel picker" ref="pool" :class="{'gem-picker':isGem,'gem-grid':isGem&&dense}">
  <div class="pin" ref="head">
   <header class="flex">
    <h2><Gem v-if="isGem"/><Badge v-else :part="slot"/>{{title}}</h2>
@@ -126,6 +136,9 @@ function peek(r:Row,full=false){
     <select v-else v-model="min" :aria-label="tr('最少孔数')"><option :value="0">{{tr('全部孔数')}}</option><option v-for="n in (isGem?available:3)" :value="n">{{tr('至少 {0} 孔',n)}}</option></select>
     <select v-if="mode==='weapon'||mode==='armor'" v-model="rare" :aria-label="tr('稀有度')"><option :value="0">{{tr('稀有度')}}</option><option v-for="n in 11" :value="n">R{{n}}</option></select>
     <small class="push">{{tr('{0} 项',rows.length)}}</small>
+    <button v-if="isGem" class="density" :title="dense?tr('详细列表'):tr('紧凑网格')" :aria-label="dense?tr('详细列表'):tr('紧凑网格')" @click="toggleGrid">
+     <Rows3 v-if="dense"/><LayoutGrid v-else/>
+    </button>
     <button class="link" @click="toggleLong" :aria-pressed="long"><ChevronsUp v-if="long"/><ChevronsDown v-else/>{{long?tr('收起列表'):tr('长列表')}}</button>
    </div>
    <div class="flex optionsbar" v-if="equipped||mode==='weapon'||mode==='charm'">
@@ -145,17 +158,17 @@ function peek(r:Row,full=false){
     <span v-if="isGem" class="sub pts"><span v-for="[id,n] in db.jewels[r.id].skills" :class="n<0?'danger':'teal'">{{db.trees[id].name}} {{sign(n)}}</span></span>
     <small v-else class="sub">{{r.note}}</small></span>
     <span class="size">{{tr('{0} 孔',r.slots)}}</span>
-    <template v-if="!r.full"><Check v-if="r.equipped"/><span v-else-if="isGem" class="put">{{equipped?tr('替换'):tr('装入')}}</span><ChevronRight v-else/></template>
+    <template v-if="!r.full"><Check v-if="r.equipped"/><Plus v-else-if="isGem&&dense" class="quick-add"/><span v-else-if="isGem" class="put">{{equipped?tr('替换'):tr('装入')}}</span><ChevronRight v-else/></template>
    </button>
    <button class="outline" v-if="r.full" @click="choose(r,true)" @mouseenter="peek(r,true)" @focus="peek(r,true)" @blur="emit('preview',null)">{{tr('穿整套')}}</button>
   </div>
-  <button v-if="visible<rows.length" ref="more" :key="limit" class="more" @click="limit+=12"><ChevronsDown/>{{tr('再显示 {0} 项',Math.min(12,rows.length-limit))}}</button>
+  <button v-if="visible<rows.length" ref="more" :key="limit" class="more" @click="limit+=isGem?36:12"><ChevronsDown/>{{tr('再显示 {0} 项',Math.min(isGem?36:12,rows.length-limit))}}</button>
   <div v-if="!rows.length" class="empty">
    <template v-if="isGem&&!available"><Check/><b>{{tr('{0}没有空孔',label[slot])}}</b><span>{{tr('点已装珠子替换，或选其他部位的空孔。')}}</span></template>
    <template v-else-if="mode==='charm'&&!charms.length"><Badge part="charm"/><b>{{tr('还没有收藏的护石')}}</b><button class="outline" @click="emit('edit',fit.charm)">{{fit.charm?tr('编辑当前护石'):tr('录入护石')}}</button></template>
    <template v-else><span>{{tr('没有符合条件的候选')}}</span><button class="outline" @click="q='';min=0;rare=0">{{tr('清除筛选')}}</button></template>
   </div>
  </div>
- <footer v-if="long||limit>8"><button class="link" @click="backToStart">{{tr('回到筛选条件')}}</button></footer>
+ <footer v-if="long||limit>batch"><button class="link" @click="backToStart">{{tr('回到筛选条件')}}</button></footer>
 </section>
 </template>

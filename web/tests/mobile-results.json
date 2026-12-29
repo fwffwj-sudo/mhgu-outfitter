@@ -45,13 +45,13 @@
       768
     ]
   ],
-  "pages": 55,
+  "pages": 66,
   "errors": [],
   "clipped": [],
   "touch": [
     [
       "nav button",
-      78,
+      65,
       59
     ],
     [
@@ -76,13 +76,13 @@
     ],
     [
       ".holeFilters button",
-      42,
+      40,
       40
     ],
     [
       ".picker .choose",
-      336,
-      62
+      178,
+      50
     ],
     [
       ".miniresult .push",

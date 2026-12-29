@@ -33,12 +33,13 @@ try{
  const route=async pageId=>{
   await loc('[data-page="'+pageId+'"]').waitFor()
   if(pageId!=='board')assert.ok(page.url().endsWith('#/'+pageId))
-  for(const id of ['board','auto','charms','sets','help'])assert.equal(await loc('#'+id).count(),Number(id===pageId))
+  for(const id of ['board','auto','charms','sets','skills','help'])assert.equal(await loc('#'+id).count(),Number(id===pageId))
  }
  await route('board')
  await click('自动配装');await route('auto');await shot('auto-initial')
  await click('选用弱点特效 + 超会心')
- assert.equal(await btn('开始搜索').isDisabled(),true)
+ assert.equal(await btn('开始搜索').isEnabled(),true)
+ await check('.infoBox',/本次不带护石/)
  await click('不带护石')
  await click('开始搜索')
  await loc('.adopt').waitFor({timeout:12000})
@@ -269,7 +270,7 @@ try{
  await route('help');await shot('help')
  for (const width of [320,390,768,1100]){
   await page.setViewportSize({width,height:820})
-  for (const [j,id] of ['board','auto','charms','sets','help'].entries()){
+  for (const [j,id] of ['board','auto','charms','sets','skills','help'].entries()){
    await loc('nav button').nth(j).click()
    await route(id)
    await noOverflow()
@@ -351,6 +352,7 @@ try{
  assert.equal(await loc('[data-slot="head"] .lucide-lock-keyhole').count(),1)
  await click('重置')
  for(const [q,n] of [['弱特','弱点特效'],['超会心','超会心'],['洞悉+3','洞悉+3'],['利刃','利刃'],['匠','锋利度等级+2'],['斗魂','挑战者+2']])await pickSkill(q,n)
+ await click('全部必需')
  await click('开始搜索')
  // This infeasible query can finish before the next click. Check its
  // completed result here. The long search above tests pause and resume.

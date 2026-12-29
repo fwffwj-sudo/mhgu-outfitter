@@ -72,7 +72,7 @@ try{
   }
   assert.equal(await page.locator('.qr img').evaluate(im=>im.naturalWidth>0),true)
   await page.setViewportSize({width:390,height:844})
-  for(const [index,name] of ['jewel','results','charms'].entries()){
+  for(const [index,name] of ['jewel','results','skills'].entries()){
    await page.locator('.selector input').nth(index).tap()
    const view=page.locator('.phone .shot:visible')
    assert.equal(await view.count(),1)

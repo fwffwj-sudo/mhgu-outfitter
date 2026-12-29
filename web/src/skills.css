@@ -1,0 +1,138 @@
+/* The skill reference and builder use the same navigation on all six pages. */
+@media(min-width:760px) and (max-width:1530px){
+ .top nav{gap:clamp(2px,.65vw,10px);margin-inline:auto}
+ .top nav button{padding-inline:4px}
+ .top .utilities{gap:6px}
+ .top .brand span{display:none}
+}
+@media(min-width:760px) and (max-width:1220px){
+ .top nav button svg.lucide,.top .utilities span{display:none}
+ .top .utilities label,.top .utilities>button{min-width:36px;justify-content:center}
+ .top .utilities{gap:2px}
+}
+@media(min-width:760px) and (max-width:930px){
+ .top nav button{font-size:13px;gap:2px}
+ .top .brand strong{font-size:14px}
+ .web-top .utilities .get-app svg{display:none}
+}
+@media(max-width:759px){
+ .top nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .top nav button{letter-spacing:0;font-size:clamp(11px,3.15vw,12px)}
+}
+@media(max-width:360px){
+ .top nav button{font-size:10.5px}
+}
+
+/* Priority is independent of the secondary defense / slot ordering. */
+.goal-policy{margin-top:12px}
+.goal-policy>.tabs{display:flex}
+.goal-policy>.tabs button{flex:1;min-height:32px;font-size:13px}
+.goal-policy small{display:block;margin:8px 0;line-height:1.55}
+.ordered-goals{padding:0;margin:0;list-style:none;border-block:1px solid #d9e6db;background:#f2f7f0}
+.ordered-goals li{display:flex;align-items:center;gap:2px;padding:1px 3px 1px 8px}
+.ordered-goals li+li{border-top:1px solid #dee8dd}
+.ordered-goals li>b{flex:1;min-width:0;overflow-wrap:anywhere;color:var(--deep);font-size:13px}
+.goal-order{background:#e2ecde;color:#255c4c;display:grid;place-items:center;font-size:12px;min-width:22px;height:22px;border-radius:6px;margin-right:6px;font-weight:700}
+.ordered-goals li:first-child .goal-order{background:#176551;color:white}
+.ordered-goals button{width:36px;min-height:36px;border-radius:6px;color:#48675e}
+.ordered-goals button:disabled{opacity:.25}
+.ordered-goals button:hover:enabled{background:#d6e8dc}
+.ordered-goals button:last-child:hover{background:#f5e7db;color:#9b3923}
+.skill-links{display:flex;align-items:center;flex-wrap:wrap;margin-top:6px}
+.skill-links .allskills{margin:0}
+.partial{display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;background:#fff5df;color:#7c511a;border-bottom:1px solid #f0dfb8;padding:10px var(--inset)}
+.partial p{width:100%;font-size:13px;overflow-wrap:anywhere}
+.partial .link{margin-left:auto;text-decoration:underline;text-underline-offset:4px}
+.achieved .miss{background:#fff2dc;color:#885425}
+.achieved .miss b{color:inherit}
+@media (max-width:1079px){
+ .ordered-goals button{width:41px;min-height:41px}
+ .goal-policy>.tabs button{min-height:38px}
+}
+
+/* Search across names, activation effects and aliases. */
+.guide-skills{padding-bottom:12px}
+.guide-skills .sectionline{gap:12px}
+.guide-skills .sectionline .primary{padding-inline:14px;min-height:43px}
+.skill-filters{padding:16px;display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.skill-filters .search{flex:1 1 295px}
+.skill-filters .search input,.skill-filters select{height:44px}
+.skill-filters select{font-size:14px;max-width:100%}
+.skill-tabs{display:flex;gap:3px;flex-wrap:wrap;background:#f3f3eb;border-radius:8px;padding:3px}
+.skill-tabs button{padding-inline:14px;min-height:38px;color:#4f645a;border-radius:6px;font-size:13px}
+.skill-tabs button[aria-pressed=true]{background:var(--teal);color:white;font-weight:600}
+.skill-count{min-height:46px;padding-inline:4px;gap:8px}
+.skill-count .link{min-height:40px;flex-shrink:0}
+.skill-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:14px}
+.skill-entry{display:flex;flex-direction:column;padding:18px;overflow-wrap:anywhere}
+.skill-entry.selected{border-color:#408270;background:#f6fbf4}
+.skill-entry.panel>header{padding:0;height:auto;display:flex;flex-wrap:wrap;gap:5px 9px;align-items:center;justify-content:space-between;border:0}
+.skill-entry h3{font-size:17px;line-height:1.4;margin:0;color:var(--deep)}
+.threshold{color:#12604c;background:#e6f1e7;font-size:12px;font-weight:600;padding:4px 8px;border-radius:5px}
+.threshold.negative{color:#a53925;background:#fae8e1}
+.skill-entry p{margin:10px 0 12px;line-height:1.7;color:#41534a;font-size:14px}
+.skill-entry>small{line-height:1.65;margin-bottom:10px}
+.skill-entry footer{display:flex;align-items:center;gap:7px;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;margin-top:auto;min-height:50px;font-size:12px}
+.skill-entry footer .outline{padding:0 9px;min-height:39px;font-size:13px;white-space:nowrap;gap:3px}
+.skill-entry footer button[aria-pressed=true]{background:var(--teal);color:white}
+.guide-skills>.more{width:100%;margin-top:12px}
+@media(max-width:950px){
+ .skill-filters .search{flex:1 1 54%}
+ .skill-tabs{width:100%}
+ .skill-tabs button{flex:1;padding-inline:6px}
+}
+@media(max-width:759px){
+ .guide-skills .sectionline .primary{padding-inline:9px;font-size:13px}
+ .guide-skills .sectionline h2{font-size:17px}
+ .skill-filters{padding:10px;gap:8px}
+ .skill-filters .search input,.skill-filters select{font-size:16px}
+ .skill-filters select{font-size:13px;max-width:32%}
+ .skill-tabs{gap:1px}
+ .skill-tabs button{padding-inline:2px;font-size:12px;min-height:40px}
+ .skill-list{gap:10px}
+ .skill-entry{padding:14px}
+ .skill-entry footer .outline{min-height:42px}
+}
+
+/* Retain one page scrollbar. Each compact choice remains a full tap target. */
+.gem-picker .density{width:37px;min-height:37px;border-radius:6px;color:var(--teal);background:#e9f2e9;flex-shrink:0}
+.gem-picker .pin .filters{gap:5px}
+.gem-grid .options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line)}
+.gem-grid .options>.empty,.gem-grid .options>.more{grid-column:1/-1;background:var(--paper)}
+.picker.gem-grid .choice{min-width:0;min-height:50px;border:0;background:var(--paper);padding:0}
+.picker.gem-grid .choice:hover,.picker.gem-grid .choice:focus-within,.picker.gem-grid .choice.picked{background:#e7f3e9}
+.picker.gem-grid .choice .choose{position:relative;min-height:50px;align-items:start;padding:6px 8px;gap:0}
+.gem-grid .choose .stone{width:15px;height:17px;position:absolute;top:7px;left:8px}
+.gem-grid .choose .detail{line-height:1.35}
+.gem-grid .choice .choose .detail b{display:block;padding-inline:20px 14px;font-size:13px}
+.gem-grid .choose .pts{display:flex;gap:1px 8px;flex-wrap:wrap;white-space:normal;font-size:12px;margin-top:3px;line-height:1.35}
+.gem-grid .choose .pts span{min-width:0}
+.gem-grid .choice .choose .size,.gem-grid .detail>small{display:none}
+.gem-grid .choose>svg.lucide{position:absolute;top:9px;right:6px;width:14px;height:14px;color:var(--teal)}
+.gem-grid .choose .quick-add{opacity:.75}
+@container list (min-width:570px){
+ .gem-grid .options{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container list (min-width:780px){
+ .gem-grid .options{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@container list (max-width:365px){
+ .gem-grid .choice .choose .detail b{padding-right:0;font-size:12px}
+ .gem-grid .choose>svg.quick-add{display:none}
+ .gem-grid .choice .choose .pts{font-size:11px;column-gap:5px}
+ .gem-picker .pin .filters .link svg{display:none}
+ .gem-picker .pin .filters .holeFilters button{min-width:40px;padding-inline:3px}
+ .gem-picker .pin .filters small{font-size:11px}
+ .gem-picker .pin .filters{gap:3px}
+}
+@container list (max-width:325px){
+ .gem-picker .pin .filters .push{display:none}
+ .gem-picker .density{margin-left:auto}
+}
+@media(max-width:759px){
+ .gem-picker .pin .tools{padding-block:6px}
+ .gem-picker .density{min-height:40px;min-width:40px}
+ .gem-picker .pin .filters .link{min-height:40px}
+ .gem-picker .pin .filters .link svg{display:none}
+ .gem-picker .pin .filters{flex-wrap:wrap}
+}

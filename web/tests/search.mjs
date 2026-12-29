@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {blank,calculate,capacity,example,fillSet,parts,slots,possible,clone} from '../src/engine.ts'
-import {armorKey,createSearch,hitKey,verifyHit} from '../src/search.ts'
+import {armorKey,createSearch,hitKey,verifyHit,resolvedQuery} from '../src/search.ts'
 const db=JSON.parse(readFileSync(new URL('../src/catalog.json',import.meta.url),'utf8'))
 const step=(id,threshold=10)=>db.trees[id].steps.find(x=>x.n===threshold).id
 const goalIds=items=>items.map(x=>Array.isArray(x)?step(...x):step(x))
@@ -27,6 +27,7 @@ function differential(choices,jewelIds,goals,extra={}){
  const specs=goals.map(goal=>q(goal,extra))
  const actual=specs.map(x=>search(d,x))
  const expected=specs.map(()=>new Map())
+ const best=specs.map(()=>({vector:'',fits:new Map()}))
  const spec=specs[0]
  const f={...clone(spec.base),armor:{},jewels:blank().jewels}
  const available=Object.values(d.jewels)
@@ -35,9 +36,15 @@ function differential(choices,jewelIds,goals,extra={}){
   if(bin===slots.length){
    const r=calculate(d,f)
    inspected++
-   for(let i=0;i<lookup.length;i++)if(lookup[i].every(([tree,n])=>r.effects[tree]&&r.effects[tree].n>=n)){
-    const key=hitKey(f)
-    expected[i].set(key,Math.max(expected[i].get(key)??-1,r.left))
+   for(let i=0;i<lookup.length;i++){
+    const vector=lookup[i].map(([tree,n])=>(r.effects[tree]?.n??0)>=n?'1':'0').join('')
+    const opt=best[i]
+    if(vector>opt.vector){opt.vector=vector;opt.fits.clear()}
+    if(vector===opt.vector&&vector.includes('1')){
+     const key=hitKey(f)
+     opt.fits.set(key,Math.max(opt.fits.get(key)??-1,r.left))
+     if(!vector.includes('0'))expected[i].set(key,opt.fits.get(key))
+    }
    }
    return
   }
@@ -69,7 +76,17 @@ function differential(choices,jewelIds,goals,extra={}){
   assert.equal(r.hits.length,new Set(r.hits.map(h=>hitKey(h.fit))).size)
   for(const h of r.hits)verifyHit(d,specs[i],h.fit)
   assert.equal(r.total,BigInt(expected[i].size))
+  const priority={...specs[i],priority:true}
+  const index=createSearch(d,priority)
+  let progress
+  do{progress=index.advance(0)}while(!progress.done)
+  const effective=resolvedQuery(priority,progress)
+  assert.equal(progress.found,BigInt(best[i].fits.size))
+  if(progress.found)assert.deepEqual(effective.goals,priority.goals.filter((_,k)=>best[i].vector[k]==='1'))
   for(const order of ['高防御','多余孔','少换装']){
+   const flexible=index.page(order,0n,100000).hits
+   for(const h of flexible)verifyHit(d,effective,h.fit)
+   assert.deepEqual(new Map(flexible.map(h=>[hitKey(h.fit),h.left])),best[i].fits)
    const list=[]
    for(let k=0n;k<r.total;k+=7n)list.push(...r.engine.page(order,k,7).hits)
    assert.deepEqual(new Map(list.map(h=>[hitKey(h.fit),h.left])),expected[i],'enumeration '+JSON.stringify(goals[i]))
@@ -92,6 +109,9 @@ differential([[137,1067],[512,1066],[188,1066],[617,1066],[617]],
  [2669,2671],[[18],[19],[18,19],[[18,15],19]],{charms:[{grade:10,slots:2,skills:[[71,5],[18,8]]},null]})
 differential([[1066,1067],[1066],[1066],[1066],[1066]],
  [2765,2774],[[71],[75],[71,75],[[70,15],75],[204,205]],{charms:[c1],base:{...blank(),weapon:{id:103,level:3}},locks:[]})
+differential([[1066,617],[1066,617],[1066],[1066],[1066]],
+ [2765,2774],[[144,71,205],[144,204,205],[204,144,205],[71,75,204,205],[75,71,204,205],[144,177,162]],
+ {charms:[c1,null],base:{...ref,jewels:blank().jewels},locks:['waist']})
 console.log('Exhaustive comparison:',inspected,'fits,',comparisons,'goal sets,',legal,'matching armor/charm keys')
 const fixed=(base,goals,other={})=>q(goals,{base,locks:[...parts],charms:[null],...other})
 const solve=(query,n)=>{
@@ -183,4 +203,25 @@ const allHeads=search(db,locked)
 assert.ok(expectedHeads.size>40)
 assert.deepEqual(new Map(allHeads.hits.map(h=>[h.fit.armor.head.id,h.left])),expectedHeads)
 console.log('All eligible heads + fixed zero-slot armor:',expectedHeads.size,'matches')
+// Same six requests, different order. Skipping Sharpness +2 in the middle
+// must still allow Razor Sharp. Moving Sharpness +2 above Critical Eye +3
+// must preserve it even if the other order activates a larger number of goals.
+function priorityCase(wanted,kept){
+ const query=q(wanted,{base:ref,charms:[null],priority:true})
+ const solver=createSearch(db,query)
+ let progress
+ do{progress=solver.advance(15)}while(!progress.done&&!progress.found)
+ assert.ok(progress.found>0n)
+ const final=resolvedQuery(query,progress)
+ assert.deepEqual(final.goals,goalIds(kept))
+ for(const order of ['高防御','多余孔','少换装']){
+  for(const hit of solver.page(order).hits){
+   verifyHit(db,final,hit.fit)
+   assert.throws(()=>verifyHit(db,query,hit.fit),/实际技能不满足目标/)
+  }
+ }
+}
+priorityCase([71,75,[70,20],[35,15],36,77],[71,75,[70,20],36])
+priorityCase([71,75,[35,15],[70,20],36,77],[71,75,[35,15]])
+console.log('Priority regression OK: skip conflicts, preserve higher goals, reject false full matches')
 console.log('Search regression OK: charm pool, 14 weapon types, locks, exclusions, tiers, armor gates, grants, torso, negative points, rank pagination, validation')

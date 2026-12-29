@@ -17,7 +17,7 @@ const release=repo+'/releases/tag/v'+version
 const url=site+'download/'
 const displayVersion=version.replace('-beta.',' Beta ')
 const size=Math.round(bytes/1024)+' KiB'
-const shots=['jewel','results','charms']
+const shots=['jewel','results','skills']
 const svg=c=>renderToString(h(c,{'aria-hidden':true,'stroke-width':1.8}))
 const [download,arrow,globe,expand,mobile,...icons]=await Promise.all(
  [Download,ArrowUpRight,Globe2,ChevronDown,Smartphone,ScanSearch,Gem,WifiOff].map(svg))

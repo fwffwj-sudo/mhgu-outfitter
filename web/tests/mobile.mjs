@@ -19,7 +19,7 @@ const paint=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>reque
 const shot=async name=>{await paint();await page.screenshot({path:out+'m04-'+name+'.png',scale:'css'})}
 const route=async (i)=>{
  await el('nav button').nth(i).tap()
- await el('#'+['board','auto','charms','sets','help'][i]).waitFor()
+ await el('#'+['board','auto','charms','sets','skills','help'][i]).waitFor()
  await paint()
 }
 const visible=async s=>{
@@ -172,7 +172,7 @@ try{
  await shot('library')
  for(const [width,height] of widths){
   await page.setViewportSize({width,height})
-  for(const i of [0,1,2,3,4]){
+  for(const i of [0,1,2,3,4,5]){
    await route(i)
    await check('page'+i)
    if(width<760){
