@@ -19,7 +19,7 @@ function search(d,x){
  return {reason:state.done?'done':'preview',hits,total,engine}
 }
 const pick=(data,items)=>Object.fromEntries(items.map(id=>[id,data[id]]))
-let inspected=0,comparisons=0,legal=0
+let inspected=0,comparisons=0,legal=0,policies=0
 // Independent finite enumeration. For the reduced catalog try every piece, every
 // charm, every multiset of decorations in each separate item and every empty bin.
 function differential(choices,jewelIds,goals,extra={}){
@@ -27,7 +27,11 @@ function differential(choices,jewelIds,goals,extra={}){
  const specs=goals.map(goal=>q(goal,extra))
  const actual=specs.map(x=>search(d,x))
  const expected=specs.map(()=>new Map())
- const best=specs.map(()=>({vector:'',fits:new Map()}))
+ // Exhaust all assignments of required/optional flags. First reject any
+ // missing required skill, then compare the capped tiers in priority order.
+ const best=specs.map(s=>Array.from({length:2**s.goals.length},(_,mask)=>({
+  required:s.goals.filter((id,j)=>mask&(1<<j)),mask,score:-1,tiers:[],fits:new Map()
+ })))
  const spec=specs[0]
  const f={...clone(spec.base),armor:{},jewels:blank().jewels}
  const available=Object.values(d.jewels)
@@ -37,13 +41,15 @@ function differential(choices,jewelIds,goals,extra={}){
    const r=calculate(d,f)
    inspected++
    for(let i=0;i<lookup.length;i++){
-    const vector=lookup[i].map(([tree,n])=>(r.effects[tree]?.n??0)>=n?'1':'0').join('')
-    const opt=best[i]
-    if(vector>opt.vector){opt.vector=vector;opt.fits.clear()}
-    if(vector===opt.vector&&vector.includes('1')){
+    const tiers=lookup[i].map(([tree,n])=>Math.max(0,Math.min(n,r.effects[tree]?.n??0)))
+    const score=tiers.reduce((total,n)=>total*100+n,0)
+    if(!score)continue
+    for(const opt of best[i]){
+     if(score<opt.score||tiers.some((n,j)=>(opt.mask&(1<<j))&&n<lookup[i][j][1]))continue
+     if(score>opt.score){opt.score=score;opt.tiers=tiers;opt.fits.clear()}
      const key=hitKey(f)
      opt.fits.set(key,Math.max(opt.fits.get(key)??-1,r.left))
-     if(!vector.includes('0'))expected[i].set(key,opt.fits.get(key))
+     if(opt.required.length===tiers.length)expected[i].set(key,opt.fits.get(key))
     }
    }
    return
@@ -76,17 +82,23 @@ function differential(choices,jewelIds,goals,extra={}){
   assert.equal(r.hits.length,new Set(r.hits.map(h=>hitKey(h.fit))).size)
   for(const h of r.hits)verifyHit(d,specs[i],h.fit)
   assert.equal(r.total,BigInt(expected[i].size))
-  const priority={...specs[i],priority:true}
-  const index=createSearch(d,priority)
-  let progress
-  do{progress=index.advance(0)}while(!progress.done)
-  const effective=resolvedQuery(priority,progress)
-  assert.equal(progress.found,BigInt(best[i].fits.size))
-  if(progress.found)assert.deepEqual(effective.goals,priority.goals.filter((_,k)=>best[i].vector[k]==='1'))
+  for(const opt of best[i]){
+   policies++
+   const priority={...specs[i],required:opt.required}
+   const index=createSearch(d,priority)
+   let progress
+   do{progress=index.advance(0)}while(!progress.done)
+   const effective=resolvedQuery(priority,progress)
+   assert.equal(progress.found,BigInt(opt.fits.size))
+   const expectedIds=opt.tiers.flatMap((n,j)=>n?[step(lookup[i][j][0],n)]:[])
+   if(progress.found)assert.deepEqual(new Set(effective.goals),new Set(expectedIds))
+   for(const order of ['高防御','多余孔','少换装']){
+    const flexible=index.page(order,0n,100000).hits
+    for(const h of flexible)verifyHit(d,effective,h.fit)
+    assert.deepEqual(new Map(flexible.map(h=>[hitKey(h.fit),h.left])),opt.fits)
+   }
+  }
   for(const order of ['高防御','多余孔','少换装']){
-   const flexible=index.page(order,0n,100000).hits
-   for(const h of flexible)verifyHit(d,effective,h.fit)
-   assert.deepEqual(new Map(flexible.map(h=>[hitKey(h.fit),h.left])),best[i].fits)
    const list=[]
    for(let k=0n;k<r.total;k+=7n)list.push(...r.engine.page(order,k,7).hits)
    assert.deepEqual(new Map(list.map(h=>[hitKey(h.fit),h.left])),expected[i],'enumeration '+JSON.stringify(goals[i]))
@@ -112,7 +124,7 @@ differential([[1066,1067],[1066],[1066],[1066],[1066]],
 differential([[1066,617],[1066,617],[1066],[1066],[1066]],
  [2765,2774],[[144,71,205],[144,204,205],[204,144,205],[71,75,204,205],[75,71,204,205],[144,177,162]],
  {charms:[c1,null],base:{...ref,jewels:blank().jewels},locks:['waist']})
-console.log('Exhaustive comparison:',inspected,'fits,',comparisons,'goal sets,',legal,'matching armor/charm keys')
+console.log('Exhaustive comparison:',inspected,'fits,',comparisons,'goal sets,',policies,'policies,',legal,'matching armor/charm keys')
 const fixed=(base,goals,other={})=>q(goals,{base,locks:[...parts],charms:[null],...other})
 const solve=(query,n)=>{
  const report=search(db,query)
@@ -203,11 +215,9 @@ const allHeads=search(db,locked)
 assert.ok(expectedHeads.size>40)
 assert.deepEqual(new Map(allHeads.hits.map(h=>[h.fit.armor.head.id,h.left])),expectedHeads)
 console.log('All eligible heads + fixed zero-slot armor:',expectedHeads.size,'matches')
-// Same six requests, different order. Skipping Sharpness +2 in the middle
-// must still allow Razor Sharp. Moving Sharpness +2 above Critical Eye +3
-// must preserve it even if the other order activates a larger number of goals.
-function priorityCase(wanted,kept){
- const query=q(wanted,{base:ref,charms:[null],priority:true})
+// Changing priority must change the tier that survives a conflict.
+function priorityCase(wanted,kept,options={}){
+ const query=q(wanted,{base:ref,charms:[null],priority:true,...options})
  const solver=createSearch(db,query)
  let progress
  do{progress=solver.advance(15)}while(!progress.done&&!progress.found)
@@ -221,7 +231,22 @@ function priorityCase(wanted,kept){
   }
  }
 }
-priorityCase([71,75,[70,20],[35,15],36,77],[71,75,[70,20],36])
-priorityCase([71,75,[35,15],[70,20],36,77],[71,75,[35,15]])
+priorityCase([71,75,[70,20],[35,15],36,77],[71,75,[70,20],35])
+priorityCase([71,75,[35,15],[70,20],36,77],[71,75,[35,15],[70,15]])
+const forced={required:goalIds([71]),locks:[...parts]}
+priorityCase([[70,20],71],[71,[70,15]],forced)
+priorityCase([[70,20],71],[71,70],{...forced,base:tiny})
+priorityCase([[70,20],71,75],[71,75],{...forced,required:goalIds([71,75])})
+const single={...example(db,2),weapon:null,charm:null,jewels:blank().jewels}
+assert.equal(search(db,fixed(single,[[70,20]],{required:[]})).total,0n)
+single.armor.head={id:611,level:10}
+priorityCase([[70,20]],[[70,15]],{base:single,locks:[...parts],required:[]})
+assert.equal(search(db,fixed(single,[[70,20]],{required:goalIds([[70,20]])})).total,0n)
+const must=fixed(ref,[[70,20],71],{required:goalIds([[70,20],71])})
+assert.equal(search(db,must).total,0n)
+assert.equal(search(db,{...must,required:goalIds([[70,20]])}).total,1n)
+assert.deepEqual(resolvedQuery(must,{matched:[step(70)]}).goals,[...must.goals,step(70)])
+// Boltreaver X grants Sharpness +1 even without points in Handicraft.
+priorityCase([[35,15],177],[177,35],{base:{...example(db,3),weapon:null,jewels:blank().jewels},locks:[...parts],required:goalIds([177])})
 console.log('Priority regression OK: skip conflicts, preserve higher goals, reject false full matches')
 console.log('Search regression OK: charm pool, 14 weapon types, locks, exclusions, tiers, armor gates, grants, torso, negative points, rank pagination, validation')

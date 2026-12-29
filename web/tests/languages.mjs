@@ -66,8 +66,17 @@ try{
   if(l==='en')await tap(merge)
   await route(1)
   for(const name of [weak,boost])await loc('.suggestions button').filter({hasText:name}).first().tap()
+  await loc('.ordered-goals .kind').first().tap()
+  assert.equal(await loc('.mandatory .kind').innerText(),l==='en'?'Required':'必須')
+  for(const width of [320,390,760,1080,1440]){
+   await page.setViewportSize({width,height:844})
+   await check([l,width,'required'])
+  }
+  await page.setViewportSize({width:390,height:844})
+  await shot(l+'-required')
   await loc('.start').tap()
   await loc('.adopt').waitFor({timeout:20000})
+  assert.match(await loc('.partial').innerText(),l==='en'?/All required skills met/:/必須すべて達成/)
   await shot(l+'-results')
   await check(l+' results')
   await loc('.adopt').tap()

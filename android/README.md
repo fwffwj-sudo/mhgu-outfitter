@@ -1,12 +1,12 @@
-# 猎装工坊 · Android 0.5.0 Beta 3
+# 猎装工坊 · Android 0.5.0 Beta 4
 
-[直接下载 APK](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.3/MHGU-0.5.0-beta.3.apk)　·　[发布页和 SHA-256](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/tag/v0.5.0-beta.3)　·　[配装操作说明](../web/README.md)　·　[资料与授权说明](../docs/THIRD_PARTY_NOTICES.txt)
+[直接下载 APK](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.4/MHGU-0.5.0-beta.4.apk)　·　[发布页和 SHA-256](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/tag/v0.5.0-beta.4)　·　[配装操作说明](../web/README.md)　·　[资料与授权说明](../docs/THIRD_PARTY_NOTICES.txt)
 
-<a href="https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.3/MHGU-0.5.0-beta.3.apk"><img src="install.png" width="192" alt="扫码下载安卓测试版"></a>
+<a href="https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.4/MHGU-0.5.0-beta.4.apk"><img src="install.png" width="192" alt="扫码下载安卓测试版"></a>
 
 ## 语言
 
-Beta 3 提供简体中文、日本語和 English。初次启动时匹配系统语言，其他语言默认使用中文。点顶栏翻译图标即可更改语言。切换时会重新加载页面，已存配装、护石和草稿保持不变。切换前请保存正在编辑的记录，未完成的搜索需要重跑。Beta 1 和 Beta 2 可直接覆盖安装，建议升级前先导出一份备份。
+Beta 4 提供简体中文、日本語和 English。初次启动时匹配系统语言，其他语言默认使用中文。点顶栏翻译图标即可更改语言。切换时会重新加载页面，已存配装、护石和草稿保持不变。切换前请保存正在编辑的记录，未完成的搜索需要重跑。Beta 1 至 3 可直接覆盖安装，建议升级前先导出一份备份。
 
 [中文介绍](https://fwffwj-sudo.github.io/mhgu-outfitter/download/) · [日本語](https://fwffwj-sudo.github.io/mhgu-outfitter/download/ja/) · [English](https://fwffwj-sudo.github.io/mhgu-outfitter/download/en/)
 
@@ -27,7 +27,7 @@ Beta 3 提供简体中文、日本語和 English。初次启动时匹配系统�
 - 前端使用 [web](../web/) 的 Android 构建模式，复用中文数据库导出、Vue 页面、计算器、搜索 Worker 和 v2 存档格式。页面、脚本、样式与运行用数据都打入 APK，安装和启动不依赖 GitHub Pages。
 - [MainActivity](src/main/java/io/github/fwffwj_sudo/mhgu/MainActivity.java) 在系统 WebView 内只响应固定本地来源的入口及静态资源，禁止网络请求、外部导航和直接文件访问。清单没有申请联网、相机或存储权限。
 - 系统文件选择器只处理用户指定的文档。导入使用网页端统一校验。导出通过限制来源的消息端口把 JSON 交给 Android 文件保存器。备份上限为 8 MB。
-- 应用 ID 为 `io.github.fwffwj_sudo.mhgu`，本版 versionCode 为 5003，目标 API 35。签名证书 SHA-256 为 `73973ade37c9b72cb99e83979182627d82cf9bd5e227e8c634106e8bc3e196f2`。
+- 应用 ID 为 `io.github.fwffwj_sudo.mhgu`，本版 versionCode 为 5004，目标 API 35。签名证书 SHA-256 为 `73973ade37c9b72cb99e83979182627d82cf9bd5e227e8c634106e8bc3e196f2`。
 
 ## 从源码构建
 
@@ -47,6 +47,12 @@ python android/build_apk.py
 装备与技能按原始 ID 查询，显示名称独立于计算数据和存档。武器强化名由 [Kiranico MHGU](https://mhgu.kiranico.com/greatsword) 和 [Kiranico MHXX](https://mhxx.kiranico.com/dai) 的 14 类武器表按同一武器链接编号和强化等级配对，校验 10,877 个等级记录。仅保留 GU 存在的条目。技能说明使用已锁定的 [C 来源](https://github.com/xinranhe/MHGU/tree/94895e5a4b0e4d07f42b1244bc0c200aab37402b/data/)，按日文技能系与点数匹配 326 条发动技能。防具中 Zero Suit Wig 和 Zero Suit Toupee 没有确定的日文名，日文界面保留英文。自定义配装名称保持原文。
 
 [补充资料](../data/game_text.json) 随仓库分发，正常构建无需联网。[重建脚本](../localize_data.py) 使用已还原的来源 C 和上述两站的表格，原页面只留在本地构建缓存。
+
+## Beta 4 自动配装
+
+目标默认可选。点技能左侧标签设为必选，必选必须达到所选档位或更高。可选技能从上到下先后尝试，每项从目标档位依次向下尝试同系正面档位，无法发动才跳过。结果显示每项降档和未满足目标，导入时按实际发动效果复核。更换同系技能的档位时保留必选状态。
+
+核心回归遍历 38,296 套候选和 164 种必选、可选设置，并测试单技能降档、螳螂套、复合技能、混合优先级和必选冲突。
 
 ## Beta 3 验证
 

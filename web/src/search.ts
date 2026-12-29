@@ -3,16 +3,21 @@ import {blank,calculate,capacity,clone,parts,possible,slots,validate,validateCha
 
 export type Query={
  base:Fit; goals:number[]; charms:(Charm|null)[]; locks:Part[]; exclude:string[]
- priority?:boolean
+ // Required step IDs are a subset of goals. Other goals keep their input order.
+ // Older callers use priority=true for all optional, otherwise all required.
+ required?:number[]; priority?:boolean
 }
 export type Hit={fit:Fit;defense:number;left:number;changes:number;bad:number;used:number}
 export type Progress={nodes:number;checks:number;found:bigint;ms:number;tested?:number;matched?:number[]}
 export type Order='高防御'|'多余孔'|'少换装'
 export type Page={start:bigint;total:bigint;hits:Hit[];order:Order}
 export function resolvedQuery(q:Query,progress?:Progress|null):Query{
- if(!q.priority||!progress?.matched)return q
- return {...q,goals:progress.matched,priority:false}
+ if(!progress?.matched)return q
+ // Even if a worker response is stale, never drop or relax a required step.
+ const goals=[...new Set([...requiredIds(q),...progress.matched])]
+ return {...q,goals,required:goals,priority:false}
 }
+const requiredIds=(q:Query)=>q.required??(q.priority?[]:q.goals)
 type Plan=Pair[]
 type Piece={a:Armor;lv:number;def:number;points:Pair[]}
 type Frame={pools:Piece[][];mult:number[];secret:boolean;double:boolean}
@@ -631,26 +636,41 @@ function* enumerate(db:Catalog,q:Query,rank:Ranked,progress:Progress,probe?:{fou
   for(const m of [...memo,...intern])m.clear()
  }
 }
-// Search exactly once in the common case. Only after proving the entire
-// request infeasible do we choose the lexicographically best goal vector.
-// Each probe starts from all allowed gear, never the previous witness. A
-// rejection is safe because additional goals cannot enlarge the feasible set.
+// Never freeze a particular witness: later goals can use different equipment
+// and jewels while preserving every already accepted threshold.
+function* canEquip(db:Catalog,q:Query,goals:number[],progress:Progress){
+ const probe={found:false}
+ for(const _ of enumerate(db,{...q,goals},new Ranked(),progress,probe)){
+  if(probe.found)return true
+  yield
+ }
+ return false
+}
+
 function* solve(db:Catalog,q:Query,rank:Ranked,progress:Progress){
+ const required=new Set(requiredIds(q))
+ const optional=goalsOf(db,q.goals).filter(s=>!required.has(s.id))
+ // The full match is the best possible vector and needs no second pass.
  yield* enumerate(db,q,rank,progress)
- if(rank.count||!q.priority||q.goals.length<2)return
- const keep:number[]=[]
- for(const [i,id] of q.goals.entries()){
+ if(rank.count||!optional.length)return
+ const keep=[...required]
+ if(keep.length&&!(yield* canEquip(db,q,keep,progress)))return
+ for(const [i,goal] of optional.entries()){
   progress.tested=i
   yield
-  // The full request was already tested.
-  if(i===q.goals.length-1&&keep.length===i)break
-  const probe={found:false}
-  for(const _ of enumerate(db,{...q,goals:[...keep,id]},rank,progress,probe)){
-   if(probe.found){keep.push(id);break}
-   yield
+  // Tiers are defined by the skill tree, not by parsing a localized name.
+  // Only skip the last exact probe if no earlier goal was dropped or lowered.
+  const lastExact=i===optional.length-1&&optional.slice(0,i).every(s=>keep.includes(s.id))
+  const tiers=db.trees[goal.tree].steps.filter(s=>s.n>0&&s.n<=goal.n).sort((a,b)=>b.n-a.n)
+  for(const tier of tiers){
+   if(lastExact&&tier.id===goal.id)continue
+   if(yield* canEquip(db,q,[...keep,tier.id],progress)){
+    keep.push(tier.id)
+    break
+   }
   }
  }
- progress.tested=q.goals.length
+ progress.tested=optional.length
  progress.matched=keep
  if(keep.length)yield* enumerate(db,{...q,goals:keep},rank,progress)
 }
@@ -661,6 +681,7 @@ export function createSearch(db:Catalog,query:Query){
  const q=clone(query)
  validate(db,q.base)
  goalsOf(db,q.goals)
+ if(requiredIds(q).some(id=>!q.goals.includes(id)))throw Error(tr('请选择有效的发动技能'))
  if(!q.charms.length)throw Error(tr('请选择库中护石，或选择不带护石'))
  for(const c of q.charms)if(c!==null)validateCharm(db,c)
  const rank=new Ranked()

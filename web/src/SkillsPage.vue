@@ -5,7 +5,7 @@ import {tr,comma} from './i18n'
 import {db} from './data'
 import {type Fit,type Step,calculate,sign} from './engine'
 import {byStep,findEffects,grants,grantedBy} from './effects'
-import {config,toggleGoal} from './autoState'
+import {config,toggleGoal,isRequired} from './autoState'
 const props=defineProps<{fit:Fit}>()
 defineEmits<{search:[]}>()
 const query=ref(''),tab=ref('all'),usage=ref('all'),limit=ref(24)
@@ -24,7 +24,10 @@ const results=computed(()=>findEffects(query.value).filter(s=>{
 watch([query,tab,usage],()=>limit.value=24)
 const chosen=(s:Step)=>config.ids.includes(s.id)
 function targetText(s:Step){
- if(chosen(s))return tr('已选 · 第 {0} 位',config.ids.indexOf(s.id)+1)
+ if(chosen(s)){
+  if(isRequired(s))return tr('已选 · 必选')
+  return tr('已选 · 第 {0} 位',config.ids.filter(id=>!isRequired(byStep.get(id)!)).indexOf(s.id)+1)
+ }
  if(config.ids.some(id=>byStep.get(id)?.tree===s.tree))return tr('替换档位')
  return tr('加入目标')
 }

@@ -1,6 +1,6 @@
 # 猎装工坊 · MHGU 三语配装器
 
-**[下载安卓离线版 APK](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.3/MHGU-0.5.0-beta.3.apk)**　·　[安卓说明](android/README.md)　·　[手机和电脑网页版](https://fwffwj-sudo.github.io/mhgu-outfitter/)　·　[操作说明](web/README.md)　·　[性能报告](web/M04.md)　·　[第三方资料和署名](docs/THIRD_PARTY_NOTICES.txt)
+**[下载安卓离线版 APK](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.4/MHGU-0.5.0-beta.4.apk)**　·　[安卓说明](android/README.md)　·　[手机和电脑网页版](https://fwffwj-sudo.github.io/mhgu-outfitter/)　·　[操作说明](web/README.md)　·　[性能报告](web/M04.md)　·　[第三方资料和署名](docs/THIRD_PARTY_NOTICES.txt)
 
 **安卓介绍和下载**　[中文](https://fwffwj-sudo.github.io/mhgu-outfitter/download/) · [日本語](https://fwffwj-sudo.github.io/mhgu-outfitter/download/ja/) · [English](https://fwffwj-sudo.github.io/mhgu-outfitter/download/en/)
 
@@ -8,14 +8,14 @@
 |:---:|:---:|
 | <a href="https://fwffwj-sudo.github.io/mhgu-outfitter/download/"><img src="docs/download-qr.png" width="180" alt="扫码打开安卓介绍和下载页"></a> | <a href="https://fwffwj-sudo.github.io/mhgu-outfitter/"><img src="docs/qr.png" width="180" alt="扫码打开网页"></a> |
 
-网页版和安卓 App 均支持简体中文、日本語和 English。点顶部翻译图标切换。已安装 Beta 1 或 2 的用户可以直接覆盖升级，无需卸载。安卓版支持首次启动离线使用，需 Android 8.0 或以上和较新的系统 WebView。[GitHub 测试发布页](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/tag/v0.5.0-beta.3) 提供安装包和 SHA-256 校验文件。电脑也可下载 [MHGU配装器.html](MHGU配装器.html)，用能运行本地页面脚本的浏览器打开。
+网页版和安卓 App 均支持简体中文、日本語和 English。点顶部翻译图标切换。已安装 Beta 1 至 3 的用户可以直接覆盖升级，无需卸载。安卓版支持首次启动离线使用，需 Android 8.0 或以上和较新的系统 WebView。[GitHub 测试发布页](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/tag/v0.5.0-beta.4) 提供安装包和 SHA-256 校验文件。电脑也可下载 [MHGU配装器.html](MHGU配装器.html)，用能运行本地页面脚本的浏览器打开。
 
 App、网页版和本地 HTML 各自保存配装、草稿和护石库。迁移时，在原来的版本点「导出备份」，再到目标版本点「恢复备份」选择 JSON。**恢复将覆盖目标端存档，卸载或换机前请先导出。** 不要把个人备份提交到公开仓库。
 
-### Beta 3 新功能
+### Beta 4 自动配装
 
 - [技能查询](https://fwffwj-sudo.github.io/mhgu-outfitter/#/skills) 支持按技能、别名或效果检索，显示发动门槛、当前点数、复合效果和相关来源。正面技能可以直接加入自动配装。
-- [自动配装](https://fwffwj-sudo.github.io/mhgu-outfitter/#/auto) 默认优先满足靠前的技能。上下箭头调整顺序，不能同时满足时会标出缺少的技能。需要精确匹配时选「全部必需」。
+- [自动配装](https://fwffwj-sudo.github.io/mhgu-outfitter/#/auto) 逐项设置必选或可选。必选必须达到指定档位。可选按优先级尝试最高可用档位，例如洞悉 +3 → +2 → +1。结果会列明降档和未发动的技能。
 - 点空孔默认打开紧凑网格，首批 36 颗。点击筛选栏的布局图标可切换回详细列表。
 
 ## 开发进度
@@ -28,6 +28,7 @@ App、网页版和本地 HTML 各自保存配装、草稿和护石库。迁移�
 | M04 | 手机触控与横竖屏适配、大列表优化及性能回归。安卓实机测试待完成 |
 | M05 Beta 2 | [安卓离线 App](android/README.md)，中日英三语，网页与安卓共用装备库、界面与搜索逻辑，接入系统文件选择器、返回键和屏幕安全区域。已通过 Android 15 模拟器测试，待真机试用 |
 | M05 Beta 3 | 三语技能效果查询、按优先级自动配装、紧凑装饰珠网格 |
+| M05 Beta 4 | 必选与可选技能混合搜索、可选技能逐档回退、实际发动档位复核 |
 
 [里程碑标签](https://github.com/fwffwj-sudo/mhgu-outfitter/tags) 按本地各版本归档恢复。标签保留当时的文件范围，不包含第三方原始下载缓存。当前源码和网站发布配置以 main 分支为准。
 

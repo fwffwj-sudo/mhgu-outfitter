@@ -9,12 +9,12 @@ export const editions=[
   guide:'安装与存档',preview:'安卓界面预览',zoom:'查看大图',
   tabs:['点孔装珠','自动配装','技能效果'],
   features:[
-   ['按技能找装备','按效果查技能，直接加入配装目标。上下调整优先级，技能冲突时先保住排在前面的，也可要求全部发动。'],
+   ['按技能找装备','逐项选择必选和可选。必选技能必须达到目标，可选技能按优先级寻找能发动的最高档。洞悉 +3 出不了，就依次尝试 +2、+1。'],
    ['按 GU 规则算技能','点空孔打开紧凑珠子网格，装珠时即时更新技能点。可以核对负技能、螳螂套、胴系统倍加和二名技能。'],
    ['带着护石库离线用','装备数据和搜索功能都在手机里。护石、配装和草稿保存在本机，能通过 JSON 备份在 App 和网页版之间迁移。']
   ],
   instructions:[
-   ['安装测试版','在安卓浏览器下载 APK，打开文件安装「猎装工坊」。首次启动跟随系统语言，可点顶部翻译图标切换中、日、英。已安装 Beta 1 或 Beta 2 的用户直接覆盖安装即可。需要 Android 8.0 或更高版本和较新的 Android 系统 WebView。'],
+   ['安装测试版','在安卓浏览器下载 APK，打开文件安装「猎装工坊」。首次启动跟随系统语言，可点顶部翻译图标切换中、日、英。已安装 Beta 1 至 3 的用户直接覆盖安装即可。需要 Android 8.0 或更高版本和较新的 Android 系统 WebView。'],
    ['从网页版迁移','在原浏览器点「导出备份」，把 JSON 文件存到手机。在 App 点「恢复备份」，选择文件，核对护石和配装数量后确认。'],
    ['保留原来的配装','网页和 App 分开保存数据。恢复时会覆盖目标端当前存档。恢复、换机或卸载前，请先把原存档导出到应用以外的位置。']
   ],
@@ -31,12 +31,12 @@ export const editions=[
   guide:'インストールとデータ移行',preview:'Android 版の画面',zoom:'画像を拡大',
   tabs:['装飾品','装備検索','スキル'],
   features:[
-   ['スキルから装備を検索','スキルの効果を調べて目標に追加し、優先順に並べます。両立しない場合は上位を優先します。全スキルを必須にすることもできます。'],
+   ['スキルから装備を検索','スキルごとに必須・任意を設定。必須は指定段階以上を維持し、任意は優先順に見切り+3から+2、+1と発動できる段階を探します。'],
    ['MHGU のスキル計算','一覧から装飾品を選ぶと、スキルポイントが更新されます。マイナススキル、ネセト装備、胴系統倍加、二つ名スキルに対応しています。'],
    ['オフラインで使える','装備データと検索機能をアプリに収録。お守り、装備セット、編集中の装備は端末に保存されます。JSON ファイルでウェブ版とデータを移行できます。']
   ],
   instructions:[
-   ['テスト版をインストール','Android 端末のブラウザで APK をダウンロードし、ファイルを開いて画面の案内に従います。アプリ名は「MHGU 装備工房」です。初回は端末の言語に合わせます。画面上部の翻訳アイコンで言語を切り替えられます。Beta 1・2 はそのまま上書きできます。Android 8.0 以上と新しい Android System WebView が必要です。'],
+   ['テスト版をインストール','Android 端末のブラウザで APK をダウンロードし、ファイルを開いて画面の案内に従います。アプリ名は「MHGU 装備工房」です。初回は端末の言語に合わせます。画面上部の翻訳アイコンで言語を切り替えられます。Beta 1～3 はそのまま上書きできます。Android 8.0 以上と新しい Android System WebView が必要です。'],
    ['ウェブ版から移行','元のブラウザで「書き出す」を選び、JSON ファイルをスマホに保存します。アプリで「復元」を選び、ファイルを開いてお守りと装備セットの件数を確認します。'],
    ['復元前にバックアップ','ウェブ版とアプリの保存先は別です。復元すると移行先のデータが上書きされます。復元、機種変更、アンインストールの前に、バックアップをアプリの外に保存してください。']
   ],
@@ -53,12 +53,12 @@ export const editions=[
   guide:'Installation and saves',preview:'Android screenshots',zoom:'View full size',
   tabs:['Decorations','Set search','Skills'],
   features:[
-   ['Find a set by skill','Look up effects and add skills in priority order. Keep higher priorities when skills clash, or require every skill.'],
+   ['Find a set by skill','Mark each skill required or optional. Required skills keep their target tier. Optional skills get the highest tier that fits, in priority order.'],
    ['Check MHGU skill points','Tap an empty slot and pick a jewel from the compact grid to see updated totals. The calculator accounts for negative skills, Neset armor, Torso Up and Deviant skills.'],
    ['Take your builds offline','The equipment database and search engine run on your phone. Your charms, saved sets and draft stay on the device. Move them between the app and web tool with a JSON backup.']
   ],
   instructions:[
-   ['Install the beta','Download the APK in your Android browser, open it and follow the prompts to install MHGU Outfitter. The app follows your system language on first launch. Tap the language icon at the top to switch. Install over Beta 1 or 2 to keep your saves. You’ll need Android 8.0 or later and a recent version of Android System WebView.'],
+   ['Install the beta','Download the APK in your Android browser, open it and follow the prompts to install MHGU Outfitter. The app follows your system language on first launch. Tap the language icon at the top to switch. Install over Beta 1, 2 or 3 to keep your saves. You’ll need Android 8.0 or later and a recent version of Android System WebView.'],
    ['Bring your web saves','Select Export in the browser you used for your builds. Save the JSON file to your phone. In the app, tap Restore, choose the file and check the charm and set counts before confirming.'],
    ['Keep a copy','The app and browser store data separately. Restoring replaces the data on the destination. Export a backup outside the app before you restore, switch phones or uninstall.']
   ],
