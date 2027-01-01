@@ -40,6 +40,12 @@ for row in q('select part,series_id,zh,en,ja,series_en,gender,style,equip_hint,r
     p,i,zh,en,ja,series,sex,style,equip,rare,slots,*numbers=row
     data['armor'][p][i]=dict(id=i,name=zh,en=en,ja=ja or '',series=series,sex=sex,style=style,fit=equip,
                               rare=rare,slots=slots,res=numbers[:5],torso=bool(numbers[-1]),defs=[],skills=[],aliases=[])
+# Athena's 99 sentinel is NULL in M01. Keep the two paths distinct.
+for p,i,uncertain,event in q('select part,series_id,progress_uncertain,event_hint from armor_catalog'):
+    data['armor'][p][i].update(stages=[],uncertain=bool(uncertain),event=bool(event))
+for p,i,lv,h,v,both in q('select * from armor_stage order by start_level'):
+    data['armor'][p][i]['stages'].append([lv,h,v,both])
+assert sum(len(a['stages']) for pool in data['armor'].values() for a in pool.values())==5977
 for p,i,term in q("select part,series_id,term from armor_alias where origin in ('C','俗称') order by term"):
     if term!=data['armor'][p][i]['name']:
         data['armor'][p][i]['aliases'].append(term)
@@ -48,6 +54,8 @@ for p,i,defense in q('select part,series_id,defense from armor_level order by pa
 for p,i,k,n,lv in q('select part,series_id,tree_id,points,start_level from armor_point order by start_level,tree_id'):
     data['armor'][p][i]['skills'].append([k,n,lv])
 data['jewels']={i:dict(id=i,name=zh,en=en,ja=ja,slots=sl,skills=[]) for i,zh,en,ja,sl in q('select id,zh,en,ja,slots from jewel')}
+for i,h,v,both in q('select id,hub,village,requires_both from jewel'):
+    data['jewels'][i]['gate']=[h,v,both]
 for i,k,n in q('select * from jewel_point order by points desc'):
     data['jewels'][i]['skills'].append([k,n])
 data['charms']={i:dict(id=i,name=zh,slots=sl,limits={}) for i,zh,sl in q('select id,zh,max_slots from talisman')}

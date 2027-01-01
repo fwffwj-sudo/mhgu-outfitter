@@ -7,13 +7,14 @@ export type Points=Record<number,number>
 export type Pair=[number,number]
 export type Gender='男'|'女'
 export type Pick={id:number; level:number}
-export type Armor={id:number;name:string;en:string;ja:string;series:string;sex:string;style:string;fit:string;rare:number;slots:number;res:number[];torso:boolean;defs:number[];skills:[number,number,number][];aliases:string[]}
+export type Gate=[number|null,number|null,number|null]
+export type Armor={stages:[number,...Gate][];uncertain:boolean;event:boolean;id:number;name:string;en:string;ja:string;series:string;sex:string;style:string;fit:string;rare:number;slots:number;res:number[];torso:boolean;defs:number[];skills:[number,number,number][];aliases:string[]}
 export type Level={form:string;slots:number;attack:number;defense:number;affinity:string;element:string}
 export type Weapon={id:number;name:string;rare:number;levels:Level[]}
 export type Step={id:number;tree:number;n:number;name:string;en:string;desc:string;usage:string;grants:Pair[]}
 export type Tree={id:number;name:string;english:string;ja:string;aliases:string[];steps:Step[]}
 export type Charm={grade:number;skills:Pair[];slots:number}
-export type Jewel={id:number;name:string;en:string;ja:string;slots:number;skills:Pair[]}
+export type Jewel={gate:Gate;id:number;name:string;en:string;ja:string;slots:number;skills:Pair[]}
 export type Catalog={
   hash:string;trees:Record<number,Tree>;jewels:Record<number,Jewel>;armor:Record<Part,Record<number,Armor>>
   types:Record<number,{id:number;name:string;style:string;en:string;lines:Record<number,Weapon>}>

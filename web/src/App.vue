@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {tr,comma,exampleTitle,language,languages,switchLanguage,type Language} from './i18n.ts'
-import {config as autoConfig} from './autoState'
+import {armorLevel,unlocked} from './progression'
+import {stage,progressFilter,config as autoConfig} from './autoState'
 import {computed,ref,shallowRef,shallowReactive,watch,nextTick,onMounted,onUnmounted} from 'vue'
 import {ScanSearch,Gem,BookMarked,CircleHelp,Pencil,Save,Undo2,Redo2,Trash2,Plus,Search,Download,Upload,Check,SquareStack,ShieldCheck,RotateCcw,BookOpen,FileInput,GripVertical,LayoutPanelLeft,ChevronDown,Layers3,ArrowLeft,RefreshCcw} from 'lucide-vue-next'
 import {slots,parts,label,clone,blank,example,adapt,validate,calculate,capacity,sign,type Fit,type Slot,type Charm,type Gender} from './engine'
@@ -236,10 +237,16 @@ function info(s:Slot){
  const lv=f.value.armor[s]!.level
  return a.skills.filter(x=>x[2]<=lv).map(([t,n])=>db.trees[t].name+sign(n)).join('  ')||tr('防御 ')+a.defs[lv-1]
 }
+const outsideStage=computed(()=>slots.some(s=>{
+ const a=s!=='weapon'&&s!=='charm'?f.value.armor[s]:null
+ return (a&&s!=='weapon'&&s!=='charm'&&a.level>armorLevel(db.armor[s][a.id],stage.value))||
+  f.value.jewels[s].some(id=>!unlocked(db.jewels[id].gate,stage.value))
+}))
 function max(s:Slot){
  if(s==='charm')return 0
  if(s==='weapon')return f.value.weapon?db.types[f.value.type].lines[f.value.weapon.id].levels.length:0
- return gear(f.value,s)?.defs.length??0
+ const a=gear(f.value,s)
+ return a?Math.max(f.value.armor[s]?.level??0,armorLevel(a,stage.value)):0
 }
 function setLevel(s:Slot|'all',lv:number){
  const x=clone(f.value)
@@ -405,6 +412,7 @@ const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...
     <button class="link" @click="replace(blank())" :title="tr('清空装备，可撤销')"><RotateCcw/>{{tr('清空')}}</button>
    </div>
   </header>
+  <div class="boardStage" v-if="stage"><span>{{outsideStage?tr('已有防具、等级或珠子超出进度，原配装已保留。'):tr('按进度筛选')}}</span><button class="link" @click="progressFilter.enabled=false">{{tr('不限进度')}}</button></div>
   <div class="gearlegend"><span>{{tr('点装备更换')}}</span><span>{{tr('等级')}}</span><span>{{tr('点 ＋ 装珠 · 点珠子替换')}}</span></div>
   <template v-for="s in slots" :key="s">
    <div class="equiprow" :id="'row-'+s" :class="{selected:slot===s&&(!mobile||mobileOpen),jewelmode:target!==undefined}">
@@ -509,8 +517,8 @@ const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...
  <article v-else><b>{{tr('安卓离线版')}}</b><p>{{tr('首次打开也能离线配装。先在网页「导出备份」，再到 App「恢复备份」即可迁移数据。恢复会覆盖目标存档。')}}</p>
   <div class="get-links"><a :href="release.apk"><Download/>{{tr('直接下载 APK')}}</a><a :href="downloadPage" target="_blank" rel="noopener">{{tr('介绍与安装说明')}}</a></div>
  </article>
-<article><b>{{tr('自动配装')}}</b><p>{{tr('按实际效果匹配目标，同技能系更高档也满足。沿用手动页的武器、等级与猎人性别。锁定防具保留当前等级，其余按满级，所有部位重新装珠。默认只用库中护石，空库按不带护石搜索。')}}</p></article>
-<article><b>{{tr('技能优先级')}}</b><p>{{tr('必选技能必须达到指定档位或更高。可选技能按顺序先试目标档位，再逐档降低。例如洞悉+3 不能发动就试 +2、+1，仍不可行则跳过。高优先级可选技能的档位优先于后续技能。锁定、排除和护石条件不会放宽。')}}</p></article>
+<article><b>{{tr('自动配装')}}</b><p>{{tr('按实际效果匹配目标，同技能系更高档也满足。沿用手动页的武器、等级与猎人性别。不限进度时锁定防具保留当前等级，其余按满级。可禁用所有珠子。默认只用库中护石，空库按不带护石搜索。')}}</p></article>
+<article><b>{{tr('技能优先级')}}</b><p>{{tr('必选技能必须达到最低等级。先按顺序尽量提升至目标等级，再考虑可选。可选技能按顺序先试目标档位，再逐档降低。例如洞悉+3 不能发动就试 +2、+1，仍不可行则跳过。高优先级可选技能的档位优先于后续技能。锁定、排除和护石条件不会放宽。')}}</p></article>
 <article><b>{{tr('搜索范围')}}</b><p>{{tr('按防具和护石组合去重，每组保留余孔最多的一种插法。装饰珠可重复使用，不限制素材、珠子库存和任务进度。搜索不设套数与时限，可暂停后继续。防御力或余孔相同，按另一项从高到低排列。搜索完成前为阶段排名。')}}</p></article>
 <article><b>{{tr('穿戴与珠孔')}}</b><p>{{tr('点击部位更换装备。武器决定剑士或射手，头部按单件限制处理。新装备默认满级，可逐件降级。点带加号的空孔，再点候选珠子即可装入。多孔珠的格子会相连。点已装珠子可以替换或卸下，珠孔仅限同一部位使用。')}}</p></article>
 <article><b>{{tr('技能点数')}}</b><p>{{tr('正负点相加，达到门槛才发动，同系取达到的最高档。负点也可能发动负面技能。展开技能系可查每项来源和全部门槛。进度条仅表示当前档或首档进度。')}}</p></article>
@@ -520,7 +528,7 @@ const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...
 <article><b>{{tr('数据边界')}}</b><p>{{tr('基础面板只合计装备本身，不推算战斗伤害与条件增益。效果列表展示已发动和复合包含的技能，不按武器过滤。护石库可导出本机全量备份，不校验整颗护石的随机生成条件。数据来自 M01 社区资料库。')}}</p></article>
  </section>
  </section>
- <div class="bottom"><Badge part="crest"/>{{tr('MHGU　·　猎装工坊　/　{0}',android?tr('安卓版 0.5.0 β4'):'v0.4.0')}}</div>
+ <div class="bottom"><Badge part="crest"/>{{tr('MHGU　·　猎装工坊　/　{0}',android?tr('安卓版 0.5.0 β5'):'v0.5.0 β5')}}</div>
 </main>
 <div class="toast" role="status" v-if="note">{{note}}</div>
 </template>

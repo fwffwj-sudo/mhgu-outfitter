@@ -1,3 +1,4 @@
+import {armorLevel,unlocked,validStage,type Stage} from './progression.ts'
 import {tr} from './i18n.ts'
 import {blank,calculate,capacity,clone,parts,possible,slots,validate,validateCharm,type Armor,type Catalog,type Charm,type Fit,type Pair,type Part,type Step} from './engine.ts'
 
@@ -6,6 +7,8 @@ export type Query={
  // Required step IDs are a subset of goals. Other goals keep their input order.
  // Older callers use priority=true for all optional, otherwise all required.
  required?:number[]; priority?:boolean
+ minimum?:Record<number,number> // required target step ID -> minimum step ID
+ noJewels?:boolean; stage?:Stage
 }
 export type Hit={fit:Fit;defense:number;left:number;changes:number;bad:number;used:number}
 export type Progress={nodes:number;checks:number;found:bigint;ms:number;tested?:number;matched?:number[]}
@@ -14,8 +17,8 @@ export type Page={start:bigint;total:bigint;hits:Hit[];order:Order}
 export function resolvedQuery(q:Query,progress?:Progress|null):Query{
  if(!progress?.matched)return q
  // Even if a worker response is stale, never drop or relax a required step.
- const goals=[...new Set([...requiredIds(q),...progress.matched])]
- return {...q,goals,required:goals,priority:false}
+ const goals=[...new Set([...requiredIds(q).map(id=>q.minimum?.[id]??id),...progress.matched])]
+ return {...q,goals,required:goals,minimum:undefined,priority:false}
 }
 const requiredIds=(q:Query)=>q.required??(q.priority?[]:q.goals)
 type Plan=Pair[]
@@ -48,12 +51,17 @@ export function verifyHit(db:Catalog,q:Query,f:Fit){
  for(const p of parts){
   const a=f.armor[p]
   if(!a||q.exclude.includes(armorKey(p,a.id)))throw Error(tr('防具不在候选范围'))
+  const level=armorLevel(db.armor[p][a.id],q.stage)
+  if(!level||a.level>level)throw Error(tr('超出当前进度'))
   if(q.locks.includes(p)){
    if(b.armor[p]?.id!==a.id||b.armor[p]?.level!==a.level)throw Error(tr('锁定部位已变化'))
-  }else if(db.armor[p][a.id]?.defs.length!==a.level)throw Error(tr('防具强化等级不符'))
+  }else if(level!==a.level)throw Error(tr('防具强化等级不符'))
+ }
+ for(const s of slots)for(const id of f.jewels[s]){
+  if(q.noJewels||!db.jewels[id]||!unlocked(db.jewels[id].gate,q.stage))throw Error(tr('装饰珠不符合搜索条件'))
  }
  const r=calculate(db,f)
- if(!satisfies(r,goalsOf(db,q.goals)))throw Error(tr('实际技能不满足目标'))
+ if((q.goals.length||!q.stage)&&!satisfies(r,goalsOf(db,q.goals)))throw Error(tr('实际技能不满足目标'))
  return measure(f,r,b)
 }
 
@@ -80,9 +88,10 @@ function poolsFor(db:Catalog,q:Query):Piece[][]{
  return parts.map(p=>{
   const locked=q.locks.includes(p),keep=q.base.armor[p]
   return Object.values(db.armor[p]).filter(a=>possible(a,q.base,db)&&(!locked||a.id===keep?.id)&&!excluded.has(armorKey(p,a.id))).map(a=>{
-   const lv=locked?keep!.level:a.defs.length
-   return {a,lv,def:a.defs[lv-1],points:a.skills.filter(x=>x[2]<=lv).map(([t,n]):Pair=>[t,n])}
-  }).sort((a,b)=>b.def-a.def||a.a.id-b.a.id)
+   const cap=armorLevel(a,q.stage)
+   const lv=locked?keep!.level:cap
+   return {a,lv,cap,def:a.defs[lv-1],points:a.skills.filter(x=>x[2]<=lv).map(([t,n]):Pair=>[t,n])}
+  }).filter(x=>x.lv>0&&x.lv<=x.cap).sort((a,b)=>b.def-a.def||a.a.id-b.a.id)
  })
 }
 const val=(a:Piece,t:number)=>a.points.find(x=>x[0]===t)?.[1]??0
@@ -358,7 +367,7 @@ class Ranked {
 // Work in disjoint groups across ALL ways to obtain an effect, including
 // composite skills. Two different routes never count the same equipment twice.
 function* enumerate(db:Catalog,q:Query,rank:Ranked,progress:Progress,probe?:{found:boolean}){
- const goals=goalsOf(db,q.goals)
+ const goals=q.goals.length?goalsOf(db,q.goals):[]
  const alternatives=routes(db,goals)
  const trees=[...new Set(alternatives.flat().map(x=>x[0]))]
  const index=new Map(trees.map((t,i)=>[t,i]))
@@ -648,29 +657,33 @@ function* canEquip(db:Catalog,q:Query,goals:number[],progress:Progress){
 }
 
 function* solve(db:Catalog,q:Query,rank:Ranked,progress:Progress){
- const required=new Set(requiredIds(q))
- const optional=goalsOf(db,q.goals).filter(s=>!required.has(s.id))
- // The full match is the best possible vector and needs no second pass.
+ // First try the ideal vector. All fallback probes preserve every floor.
  yield* enumerate(db,q,rank,progress)
- if(rank.count||!optional.length)return
- const keep=[...required]
+ if(rank.count||!q.goals.length)return
+ const targets=goalsOf(db,q.goals)
+ const hard=targets.filter(s=>requiredIds(q).includes(s.id))
+ const keep=hard.map(s=>q.minimum?.[s.id]??s.id)
+ const upgrades=hard.filter((s,i)=>s.id!==keep[i])
+ const order=[...upgrades,...targets.filter(s=>!requiredIds(q).includes(s.id))]
+ if(!order.length)return
  if(keep.length&&!(yield* canEquip(db,q,keep,progress)))return
- for(const [i,goal] of optional.entries()){
+ for(const [i,goal] of order.entries()){
   progress.tested=i
   yield
-  // Tiers are defined by the skill tree, not by parsing a localized name.
-  // Only skip the last exact probe if no earlier goal was dropped or lowered.
-  const lastExact=i===optional.length-1&&optional.slice(0,i).every(s=>keep.includes(s.id))
-  const tiers=db.trees[goal.tree].steps.filter(s=>s.n>0&&s.n<=goal.n).sort((a,b)=>b.n-a.n)
+  const index=hard.indexOf(goal)
+  const floor=index<0?0:db.trees[goal.tree].steps.find(s=>s.id===keep[index])!.n
+  const tiers=db.trees[goal.tree].steps.filter(s=>s.n>floor&&s.n<=goal.n).sort((a,b)=>b.n-a.n)
   for(const tier of tiers){
-   if(lastExact&&tier.id===goal.id)continue
-   if(yield* canEquip(db,q,[...keep,tier.id],progress)){
-    keep.push(tier.id)
+   const trial=keep.slice()
+   trial[index<0?trial.length:index]=tier.id
+   if(trial.length===targets.length&&targets.every(t=>trial.includes(t.id)))continue
+   if(yield* canEquip(db,q,trial,progress)){
+    keep[index<0?keep.length:index]=tier.id
     break
    }
   }
  }
- progress.tested=optional.length
+ progress.tested=order.length
  progress.matched=keep
  if(keep.length)yield* enumerate(db,{...q,goals:keep},rank,progress)
 }
@@ -680,7 +693,16 @@ function* solve(db:Catalog,q:Query,rank:Ranked,progress:Progress){
 export function createSearch(db:Catalog,query:Query){
  const q=clone(query)
  validate(db,q.base)
- goalsOf(db,q.goals)
+ if(q.stage&&!validStage(q.stage))throw Error(tr('超出当前进度'))
+ const targets=q.stage&&!q.goals.length?[]:goalsOf(db,q.goals)
+ for(const [id,min] of Object.entries(q.minimum??{})){
+  const goal=targets.find(t=>t.id===+id)
+  if(!goal||!requiredIds(q).includes(+id)||!db.trees[goal.tree].steps.some(t=>t.id===min&&t.n>0&&t.n<=goal.n))
+   throw Error(tr('请选择有效的发动技能'))
+ }
+ // Filter the entire jewel catalog before deriving any bounds or witnesses.
+ if(q.noJewels||q.stage)db={...db,jewels:q.noJewels?{}:Object.fromEntries(
+  Object.entries(db.jewels).filter(([,j])=>unlocked(j.gate,q.stage)))}
  if(requiredIds(q).some(id=>!q.goals.includes(id)))throw Error(tr('请选择有效的发动技能'))
  if(!q.charms.length)throw Error(tr('请选择库中护石，或选择不带护石'))
  for(const c of q.charms)if(c!==null)validateCharm(db,c)

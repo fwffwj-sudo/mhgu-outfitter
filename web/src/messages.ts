@@ -1,5 +1,118 @@
 // UI text only. User-entered names and saved IDs are never translated.
 export const messages: Record<string, [string,string]> = {
+  "已开启": [
+    "On",
+    "オン"
+  ],
+  "不限进度": [
+    "All ranks",
+    "制限なし"
+  ],
+  "未推进": [
+    "None",
+    "未進行"
+  ],
+  "村庄": [
+    "Village",
+    "村"
+  ],
+  "集会所": [
+    "Hub",
+    "集会所"
+  ],
+  "G 位解禁": [
+    "Post G4",
+    "HR解放後"
+  ],
+  "下位": [
+    "Low",
+    "下位"
+  ],
+  "上位": [
+    "High",
+    "上位"
+  ],
+  "按进度筛选": [
+    "Quest progress",
+    "進行度で絞る"
+  ],
+  "可选防具 {0} 件 · 装饰珠 {1} 种": [
+    "{0} armor pieces · {1} jewel types",
+    "防具 {0} 点 · 装飾品 {1} 種"
+  ],
+  "按社区星级筛选，排除活动标记和待核防具。按已知阶段起始等级计算防御，普通防具按 Lv.1。素材和前置任务需自行确认。": [
+    "Community estimates exclude flagged events and uncertain armor. Defense uses the first level of the known stage, usually Lv.1. Check materials and prerequisites.",
+    "有志の進行度データを使用。イベント指定と未確認防具を除外し、各段階の初期防御力（通常Lv.1）で計算します。素材と前提クエストは別途ご確認ください。"
+  ],
+  "按阶段初始防御排名。留空技能可直接查装备。": [
+    "Uses stage base defense. Leave skills empty to rank armor.",
+    "各段階の初期防御力で比較。スキル未指定でも検索できます。"
+  ],
+  "按阶段初始防御排名": [
+    "Stage base defense",
+    "各段階の初期防御力"
+  ],
+  "使用自备武器 · {0}": [
+    "Include my weapon · {0}",
+    "所持武器を使う · {0}"
+  ],
+  "超出当前进度": [
+    "Beyond quest progress",
+    "進行度の範囲外"
+  ],
+  "已有防具、等级或珠子超出进度，原配装已保留。": [
+    "Current set kept. Some armor, upgrades or jewels exceed progress.",
+    "進行度を超える防具・強化・装飾品があります。現在の装備は保持されます。"
+  ],
+  "不插珠": [
+    "No jewels",
+    "装飾品なし"
+  ],
+  "自动装珠": [
+    "Auto jewels",
+    "自動装着"
+  ],
+  "装饰珠不符合搜索条件": [
+    "Jewel outside filters",
+    "装飾品が条件外です"
+  ],
+  "请解除超出进度的锁定 · {0}": [
+    "Unlock {0} to match progress",
+    "進行度を超えた固定を解除 · {0}"
+  ],
+  "请选择至少一条任务线": [
+    "Choose a quest rank",
+    "進行度を指定してください"
+  ],
+  "先保证全部最低档，再从上到下提升必选，最后安排可选。": [
+    "Set all minimums first. Upgrade required skills in order, then add optional skills.",
+    "全ての最低段階を確保し、上から必須を強化してから任意を追加します。"
+  ],
+  "最低等级": [
+    "Minimum",
+    "最低段階"
+  ],
+  "目标等级": [
+    "Target",
+    "目標段階"
+  ],
+  "锁定保留原等级。超出进度时请先解除锁定。": [
+    "Locks keep current levels. Unlock pieces above your rank.",
+    "固定した防具は現在のレベルを維持します。進行度を超える場合は固定を解除してください。"
+  ],
+  "不使用任何装饰珠，保留全部孔位": [
+    "All slots stay empty",
+    "全てのスロットを空けます"
+  ],
+  "最低等级不能同时满足。请检查进度、装珠模式和护石限制。": [
+    "Check minimum tiers, quest ranks, jewels and charms.",
+    "最低段階、進行度、装飾品とお守りの条件を確認してください。"
+  ],
+  "必选最低等级全部达成": [
+    "All minimums met",
+    "必須の最低段階を達成"
+  ],
+  "搜索": ["Search","検索"],
   "全部必选": ["Require all", "すべて必須"],
   "全部可选": ["Make all optional", "すべて任意"],
   "点标签切换。必选不降档，可选从上到下依次尝试，优先保留最高可用档。": ["Tap a label to switch. Required skills never drop a tier. Optional skills take the best available tier in order.", "ラベルで切り替えます。必須は段階を下げず、任意は上から順に達成できる最高段階を採用します。"],
@@ -13,7 +126,7 @@ export const messages: Record<string, [string,string]> = {
   "必选全部达成": ["All required skills met", "必須すべて達成"],
   "可选发动 {0}/{1}": ["Optional active {0}/{1}", "任意発動 {0}/{1}"],
   "降档": ["Lower tier", "段階調整"],
-  "必选技能必须达到指定档位或更高。可选技能按顺序先试目标档位，再逐档降低。例如洞悉+3 不能发动就试 +2、+1，仍不可行则跳过。高优先级可选技能的档位优先于后续技能。锁定、排除和护石条件不会放宽。": ["Required skills must meet or exceed their target. Each optional skill gets its highest feasible tier before trying the next one. Critical Eye +3 falls back to +2 and then +1. If no tier fits, the search skips that skill. Armor locks, exclusions and charm filters always apply.", "必須スキルは指定段階以上で発動させます。任意は上から順に、見切り+3なら+2、+1と下げて、達成できる最高段階を優先します。発動できない場合は次へ進みます。防具の固定・除外やお守りの条件は維持します。"],
+  "必选技能必须达到最低等级。先按顺序尽量提升至目标等级，再考虑可选。可选技能按顺序先试目标档位，再逐档降低。例如洞悉+3 不能发动就试 +2、+1，仍不可行则跳过。高优先级可选技能的档位优先于后续技能。锁定、排除和护石条件不会放宽。": ["Meet every minimum, then upgrade required skills in order. Each optional skill gets its highest feasible tier before trying the next one. Critical Eye +3 falls back to +2 and then +1. If no tier fits, the search skips that skill. Armor locks, exclusions and charm filters always apply.", "全ての最低段階を確保し、必須スキルを上から強化します。任意は上から順に、見切り+3なら+2、+1と下げて、達成できる最高段階を優先します。発動できない場合は次へ進みます。防具の固定・除外やお守りの条件は維持します。"],
   "核对优先级 {0}/{1}": ["Checking priority {0}/{1}", "優先度を確認中 {0}/{1}"],
   "上移 {0}": ["Move {0} up", "{0}の優先度を上げる"],
   "下移 {0}": ["Move {0} down", "{0}の優先度を下げる"],
@@ -160,7 +273,7 @@ export const messages: Record<string, [string,string]> = {
   "首次打开也能离线配装。先在网页「导出备份」，再到 App「恢复备份」即可迁移数据。恢复会覆盖目标存档。": ["The app works offline from first launch. Export here, then restore in the app. This replaces the destination data.","初回からオフラインで利用できます。ウェブ版で書き出し、アプリで復元すると移行先のデータを上書きします。"],
   "直接下载 APK": ["Download APK","APK をダウンロード"],
   "介绍与安装说明": ["App and setup guide","紹介・インストール"],
-  "按实际效果匹配目标，同技能系更高档也满足。沿用手动页的武器、等级与猎人性别。锁定防具保留当前等级，其余按满级，所有部位重新装珠。默认只用库中护石，空库按不带护石搜索。": ["Higher tiers and compound effects also qualify. Search uses your current weapon, level and gender. Locked armor keeps its level, other pieces use max level. Jewels are reassigned. Uses saved charms by default, or no charm if the library is empty.","上位段階や複合スキルも対象です。武器とレベル、性別は装備画面を引き継ぎます。固定防具は現在のレベル、他は最大で装飾品を再配置します。初期設定では登録済みのお守りを使い、未登録の場合はお守りなしで検索します。"],
+  "按实际效果匹配目标，同技能系更高档也满足。沿用手动页的武器、等级与猎人性别。不限进度时锁定防具保留当前等级，其余按满级。可禁用所有珠子。默认只用库中护石，空库按不带护石搜索。": ["Higher tiers and compound effects also qualify. Search uses your current weapon, level and gender. Without rank limits, unlocked pieces use max level. Jewels can be disabled. Uses saved charms by default, or no charm if the library is empty.","上位段階や複合スキルも対象です。武器とレベル、性別は装備画面を引き継ぎます。進行度制限なしでは未固定防具は最大レベル。装飾品を無効にできます。初期設定では登録済みのお守りを使い、未登録の場合はお守りなしで検索します。"],
   "搜索范围": ["Search scope","検索範囲"],
   "按防具和护石组合去重，每组保留余孔最多的一种插法。装饰珠可重复使用，不限制素材、珠子库存和任务进度。搜索不设套数与时限，可暂停后继续。防御力或余孔相同，按另一项从高到低排列。搜索完成前为阶段排名。": ["Each armor and charm combination appears once with the most slots left. Materials, jewel inventory and quest progress are ignored. Search has no result or time cap. Pause and resume anytime. Ties use the other sort key, defense or slots. Rankings are provisional until finished.","防具とお守りの組み合わせごとに空きスロットが最も多い配置を表示します。素材、装飾品の所持数、進行度は不問。件数と時間の制限はなく、一時停止と再開が可能です。同順位なら防御力・空き数のもう一方を優先します。完了までは暫定順位です。"],
   "穿戴与珠孔": ["Gear and slots","装備と装飾品"],
@@ -174,7 +287,7 @@ export const messages: Record<string, [string,string]> = {
   "按单件强化等级解锁技能点。旧二名 Lv.6、Lv.14，新二名 Lv.1、Lv.4 分别解锁普通与真系列。两个技能系分别凑点。实际效果会展开包含的技能，重复效果不叠加，不增加原始点数。": ["Older Deviant pieces unlock regular and upgraded skills at levels 6 and 14. Newer ones use levels 1 and 4. Each tree accumulates separately. Shared effects do not stack or add points back to the tree.","旧二つ名は各部位のLv.6と14、新二つ名はLv.1と4で通常と真のポイントが解放されます。系統ごとに集計します。複合効果は重複せず、ポイントにも加算されません。"],
   "数据边界": ["Data and limits","データと制限"],
   "基础面板只合计装备本身，不推算战斗伤害与条件增益。效果列表展示已发动和复合包含的技能，不按武器过滤。护石库可导出本机全量备份，不校验整颗护石的随机生成条件。数据来自 M01 社区资料库。": ["Stats exclude skill bonuses and damage calculations. All active and compound effects are listed regardless of weapon type. Charm rolls are not checked for in-game availability. Data is from the M01 community database.","基礎値にはスキル補正やダメージ計算を含めません。武器種を問わず発動・複合効果を表示します。お守りの抽選可否は判定しません。M01のコミュニティ資料を使用しています。"],
-  "安卓版 0.5.0 β4": ["Android 0.5.0 β4","Android 0.5.0 β4"],
+  "安卓版 0.5.0 β5": ["Android 0.5.0 β5","Android 0.5.0 β5"],
   "MHGU　·　猎装工坊　/　{0}": ["MHGU Outfitter / {0}","MHGU 装備工房 / {0}"],
   "请先选择目标技能": ["Choose target skills","目標スキルを選択"],
   "请选择至少一颗护石": ["Select at least one charm","お守りを選択してください"],

@@ -4,6 +4,10 @@ import {ref,computed,watch,nextTick,onUnmounted} from 'vue'
 import {Search,Trash2,Plus,ChevronsDown,ChevronsUp,X,Check,Gem,ChevronRight,LayoutGrid,Rows3} from 'lucide-vue-next'
 import {label,possible,wholeSet,fillSet,clone,sign,adapt,type Fit,type Slot,type Charm} from './engine'
 import {aliases,db,match,charmText,charmKey,treeIndex} from './data'
+import {stage} from './autoState'
+import {armorLevel,unlocked} from './progression'
+import StageFilter from './StageFilter.vue'
+import {parts} from './engine'
 import Badge from './Badge.vue'
 import Stone from './Stone.vue'
 const props=defineProps<{fit:Fit;slot:Slot;charms:Charm[];gem?:number;free:number;filter:string;focusId:number}>()
@@ -39,7 +43,7 @@ const gems=Object.values(db.jewels).sort((a,b)=>rank(a.id)-rank(b.id))
 interface Row{id:number;name:string;note:string;slots:number;search:string;equipped:boolean;rare?:number;full?:boolean;lv?:number}
 const all=computed<Row[]>(()=>{
  const current=props.fit,s=props.slot
- if(isGem.value)return gems.filter(j=>j.slots<=available.value).map(j=>({
+ if(isGem.value)return gems.filter(j=>j.slots<=available.value&&unlocked(j.gate,stage.value)).map(j=>({
   id:j.id,name:j.name,note:'',slots:j.slots,equipped:equipped.value===j.id,
   search:[...aliases(j),...j.skills.filter(x=>x[1]>0).map(x=>treeIndex[x[0]])].join('|')
  }))
@@ -54,12 +58,14 @@ const all=computed<Row[]>(()=>{
     slots:top.slots,lv:w.levels.length,rare:w.rare,equipped:type.value===current.type&&current.weapon?.id===w.id,
     search:[...aliases(w),w.name.replace(/[？?]/g,''),...w.levels.map(x=>x.form),top.element].join('|')}
  })
- return Object.values(db.armor[s]).filter(a=>possible(a,current,db)).map(a=>({
-   id:a.id,name:a.name,rare:a.rare,slots:a.slots,lv:a.defs.length,
-   note:[tr('防 ')+a.defs.at(-1),tr(a.style),a.torso?tr('胴系统倍加'):'',...a.skills.map(([t,n,l])=>db.trees[t].name+sign(n)+(l>1?'(Lv.'+l+')':''))].filter(Boolean).join(' · '),
-   search:[a.name,a.en,a.ja,a.series,...a.aliases,a.torso?treeIndex[203]:'',...a.skills.filter(x=>x[1]>0).map(x=>treeIndex[x[0]])].join('|'),
-   equipped:current.armor[s]?.id===a.id,full:wholeSet(db,current,a.id)
- }))
+ return Object.values(db.armor[s]).filter(a=>possible(a,current,db)&&armorLevel(a,stage.value)).map(a=>{
+   const lv=armorLevel(a,stage.value)
+   return {
+   id:a.id,name:a.name,rare:a.rare,slots:a.slots,lv,
+   note:[tr('防 ')+a.defs[lv-1],tr(a.style),a.torso?tr('胴系统倍加'):'',...a.skills.filter(x=>x[2]<=lv).map(([t,n,l])=>db.trees[t].name+sign(n)+(l>1?'(Lv.'+l+')':''))].filter(Boolean).join(' · '),
+   search:[a.name,a.en,a.ja,a.series,...a.aliases,a.torso?treeIndex[203]:'',...a.skills.filter(x=>x[2]<=lv&&x[1]>0).map(x=>treeIndex[x[0]])].join('|'),
+   equipped:current.armor[s]?.id===a.id,full:wholeSet(db,current,a.id)&&parts.every(p=>armorLevel(db.armor[p][a.id],stage.value)>0)
+ }})
 })
 
 // On phones, expand the long list in batches as it approaches the viewport.
@@ -81,7 +87,7 @@ function backToStart(){
 watch(()=>props.focusId,()=>{q.value=props.filter;min.value=0;rare.value=0;backToStart()},{flush:'post'})
 watch(()=>props.fit.type,v=>{type.value=v})
 watch(mode,()=>{q.value='';min.value=0;rare.value=0;type.value=props.fit.type;long.value=false})
-watch([q,min,rare,type,()=>props.slot,mode],()=>{limit.value=batch.value;emit('preview',null);backToStart()})
+watch([q,min,rare,stage,type,()=>props.slot,mode],()=>{limit.value=batch.value;emit('preview',null);backToStart()})
 limit.value=batch.value
 watch(available,n=>{if(isGem.value&&min.value>n)min.value=0})
 function toggleLong(){if(long.value)backToStart();long.value=!long.value;limit.value=long.value&&phone.value?Math.max(batch.value,24):batch.value}
@@ -91,7 +97,10 @@ function plan(r?:Row,full=false){
  else if(s==='charm')f.charm=r?clone(props.charms[r.id]):null
  else if(s==='weapon'){f.type=r?type.value:f.type;f.weapon=r?{id:r.id,level:r.lv!}:null}
  else if(!r)delete f.armor[s]
- else if(full)fillSet(db,f,r.id)
+ else if(full){
+  fillSet(db,f,r.id)
+  for(const p of parts)f.armor[p]!.level=armorLevel(db.armor[p][r.id],stage.value)
+ }
  else f.armor[s]={id:r.id,level:r.lv!}
  return f
 }
@@ -120,6 +129,7 @@ function peek(r:Row,full=false){
 </script>
 <template>
 <section class="panel picker" ref="pool" :class="{'gem-picker':isGem,'gem-grid':isGem&&dense}">
+ <StageFilter v-if="isGem||mode==='armor'" :base="fit"/>
  <div class="pin" ref="head">
   <header class="flex">
    <h2><Gem v-if="isGem"/><Badge v-else :part="slot"/>{{title}}</h2>
@@ -145,7 +155,7 @@ function peek(r:Row,full=false){
     <button class="link danger" v-if="equipped" @click="choose()"><Trash2/>{{tr('卸下{0}',isGem?tr('珠子'):label[slot])}}</button>
     <template v-if="mode==='charm'"><button class="link push" @click="emit('library')">{{tr('管理护石')}}</button><button class="link" @click="emit('edit',null)"><Plus/>{{tr('添加护石')}}</button></template>
     <button class="link push" v-else-if="mode==='weapon'" @click="bare">{{tr('仅选{0}，不带武器',db.types[type].name)}}</button>
-    <small v-else class="push">{{isGem?tr('可用 ')+available+slotSuffix(available):tr('按满级穿戴')}}</small>
+    <small v-else class="push">{{isGem?tr('可用 ')+available+slotSuffix(available):stage?tr('按进度筛选'):tr('按满级穿戴')}}</small>
    </div>
   </div>
  </div>

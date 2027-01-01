@@ -125,3 +125,27 @@
 }
 @media(max-width:460px){nav button svg.lucide{display:none}}
 @media(max-width:350px){nav button{font-size:11px}.strip .hit small{font-size:9px}.baseWeapon span+span{display:none}}
+
+.criteria .hunt{padding-block:9px 13px;background:linear-gradient(120deg,#f6f9ef,#f3f7f2)}
+.hunt .pickCharm{padding:7px 0 0;overflow-wrap:anywhere}
+.hunt>small{display:block;margin:5px 0}
+.hunt .socketsMode{display:flex;width:100%;margin-top:6px}
+.hunt .socketsMode button{flex:1}
+.auto .quickRun{display:none}
+@media(max-width:959px){
+ .auto .quickRun{display:inline-flex;padding:7px 12px;font-size:13px;min-height:38px}
+ .criteria>header h2{margin-right:auto}
+ .criteria>header{gap:10px}
+}
+@media(max-width:379px){.auto .quickRun svg,.criteria>header h2 svg{display:none}.auto .quickRun{padding:5px 9px}.criteria>header h2{font-size:14px}}
+.socketsMode button{font-size:13px;min-height:36px}
+.ordered-goals .mandatory{flex-wrap:wrap}
+.tierFields{flex:0 0 100%;padding:4px 7px 6px 2px;gap:8px}
+.tierFields select{background:#fffefa;border:1px solid #b8d1c2}
+.scopeNote,.boardStage{display:flex;align-items:center;gap:6px 12px;background:#eef5eb;padding:10px var(--inset,14px);color:#16604b;font-size:12px;flex-wrap:wrap}
+.scopeNote span{font-weight:600}
+.boardStage button{margin-left:auto}
+@media(max-width:759px){
+ .tierFields select,.stageFields select{height:42px}
+ .hunt .stageToggle{min-height:42px}
+}
