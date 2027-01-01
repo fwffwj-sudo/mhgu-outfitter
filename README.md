@@ -1,6 +1,6 @@
 # 猎装工坊 · MHGU 三语配装器
 
-**[下载安卓离线版 APK](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.5/MHGU-0.5.0-beta.5.apk)**　·　[安卓说明](android/README.md)　·　[手机和电脑网页版](https://fwffwj-sudo.github.io/mhgu-outfitter/)　·　[操作说明](web/README.md)　·　[性能报告](web/M04.md)　·　[第三方资料和署名](docs/THIRD_PARTY_NOTICES.txt)
+**[下载安卓离线版 APK](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/download/v0.5.0-beta.6/MHGU-0.5.0-beta.6.apk)**　·　[安卓说明](android/README.md)　·　[手机和电脑网页版](https://fwffwj-sudo.github.io/mhgu-outfitter/)　·　[操作说明](web/README.md)　·　[性能报告](web/M04.md)　·　[第三方资料和署名](docs/THIRD_PARTY_NOTICES.txt)
 
 **安卓介绍和下载**　[中文](https://fwffwj-sudo.github.io/mhgu-outfitter/download/) · [日本語](https://fwffwj-sudo.github.io/mhgu-outfitter/download/ja/) · [English](https://fwffwj-sudo.github.io/mhgu-outfitter/download/en/)
 
@@ -8,15 +8,16 @@
 |:---:|:---:|
 | <a href="https://fwffwj-sudo.github.io/mhgu-outfitter/download/"><img src="docs/download-qr.png" width="180" alt="扫码打开安卓介绍和下载页"></a> | <a href="https://fwffwj-sudo.github.io/mhgu-outfitter/"><img src="docs/qr.png" width="180" alt="扫码打开网页"></a> |
 
-网页版和安卓 App 均支持简体中文、日本語和 English。点顶部翻译图标切换。已安装 Beta 1 至 4 的用户可以直接覆盖升级，无需卸载。安卓版支持首次启动离线使用，需 Android 8.0 或以上和较新的系统 WebView。[GitHub 测试发布页](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/tag/v0.5.0-beta.5) 提供安装包和 SHA-256 校验文件。电脑也可下载 [MHGU配装器.html](MHGU配装器.html)，用能运行本地页面脚本的浏览器打开。
+网页版和安卓 App 均支持简体中文、日本語和 English。点顶部翻译图标切换。已安装 Beta 1 至 5 的用户可以直接覆盖升级，无需卸载。安卓版支持首次启动离线使用，需 Android 8.0 或以上和较新的系统 WebView。[GitHub 测试发布页](https://github.com/fwffwj-sudo/mhgu-outfitter/releases/tag/v0.5.0-beta.6) 提供安装包和 SHA-256 校验文件。电脑也可下载 [MHGU配装器.html](MHGU配装器.html)，用能运行本地页面脚本的浏览器打开。
 
 App、网页版和本地 HTML 各自保存配装、草稿和护石库。迁移时，在原来的版本点「导出备份」，再到目标版本点「恢复备份」选择 JSON。**恢复将覆盖目标端存档，卸载或换机前请先导出。** 不要把个人备份提交到公开仓库。
 
-### Beta 5 · 开荒配装
+### Beta 6 · 开荒配装
 
-- 选择洞悉 +3，切为必选，把最低等级调至 +1。先保证所有必选的下限，再依次提升必选、补充可选。最低与目标相同即严格必选。
-- 「不插珠」保留七个部位的所有空孔。启用「按进度筛选」后，村庄、集会所可独立设为未推进或对应星级。留空技能也可按防御或余孔查找整套装备。
-- 星级来自 [Athena GU](https://github.com/AthenaADP/MHGU-ASS/tree/ae7f125d1d381278d15908d7ce5b092076423918/Run/Data)。集会所 1–7 对应下位和上位，8 为 HR8，9–12 对应 G★1–4，13 为解禁。保留双线同时达成条件，排除活动标记和待核防具。普通防具按 Lv.1、二名按已知阶段起始等级，未核算强化素材、前置任务和库存。手动候选同步筛选，原存档不变。武器缺逐级星数，自动配装在进度模式下默认不带武器，可勾选自备武器。护石仍用个人库存。
+在自动配装或配装台候选区开启「按进度筛选」，分别设置村庄和集会所。武器候选取每条路线当前可达的最高等级。已选武器如超进度，搜索默认不带，手动配装仍保留。可用时勾选自备武器，护石取自个人库存。配装台点装备下方「强化与素材」，查看每一级条件、生产与强化配方、素材来源及已收录的前置任务。点击「素材明细」可展开其他等级。
+
+自动配装按可达强化等级比较防御，允许留空技能。默认排除活动标记、进度不明和缺生产素材来源的防具。勾选「包含生产素材来源待核的防具」可参考社区星级及已知材料，仍不放宽未知强化条件。完整说明见 [进度数据与核对记录](PROGRESS.md)。
+
 
 ### 自动配装
 
@@ -34,6 +35,7 @@ App、网页版和本地 HTML 各自保存配装、草稿和护石库。迁移�
 | M04 | 手机触控与横竖屏适配、大列表优化及性能回归。安卓实机测试待完成 |
 | M05 Beta 2 | [安卓离线 App](android/README.md)，中日英三语，网页与安卓共用装备库、界面与搜索逻辑，接入系统文件选择器、返回键和屏幕安全区域。已通过 Android 15 模拟器测试，待真机试用 |
 | M05 Beta 3 | 三语技能效果查询、按优先级自动配装、紧凑装饰珠网格 |
+| M05 Beta 6 | 武器派生、分星强化、任务条件与素材查询 |
 | M05 Beta 5 | 最低等级、无珠模式、双线星级筛选与阶段防御排名 |
 | M05 Beta 4 | 必选与可选技能混合搜索、可选技能逐档回退、实际发动档位复核 |
 

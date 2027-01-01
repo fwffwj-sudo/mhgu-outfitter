@@ -5,7 +5,7 @@ import {ScanSearch,Search,ShieldCheck,Gem,LockKeyhole,ArrowRight,ArrowLeft,Chevr
 import {calculate,clone,parts,slots,label,capacity,type Charm,type Fit,type Part,type Slot,type Step} from './engine'
 import {armorKey,charmId,stepsOf,verifyHit,resolvedQuery,type Query,type Page,type Progress} from './search'
 import StageFilter from './StageFilter.vue'
-import {armorLevel} from './progression'
+import {armorLevel,reachable} from './progression'
 import {stage,progressFilter,config as c,results,session,toggleGoal,isRequired,setGoals,toggleRequired} from './autoState'
 import {ArrowUp,ArrowDown,BookOpen,Minus} from 'lucide-vue-next'
 import {findEffects} from './effects'
@@ -23,7 +23,8 @@ const resultBox=ref<HTMLElement>(),criteriaBox=ref<HTMLElement>()
 function jumpTo(el?:HTMLElement){
  el?.scrollIntoView({block:'start',behavior:'instant'})
 }
-const armed=computed(()=>!stage.value||c.useWeapon)
+const allowed=computed(()=>!props.base.weapon||reachable(db.types[props.base.type].lines[props.base.weapon.id].levels[props.base.weapon.level-1].g,stage.value))
+const armed=computed(()=>!stage.value||(allowed.value&&c.useWeapon))
 const weapon=computed(()=>armed.value&&props.base.weapon?db.types[props.base.type].lines[props.base.weapon.id]:null)
 const style=computed(()=>db.types[props.base.type].style)
 const all=stepsOf(db)
@@ -65,7 +66,7 @@ function useManual(){
 }
 function clear(){
  setGoals([]);skillQuery.value='';expanded.value=false;c.use='all';c.selected=[]
- c.noJewels=false;c.useWeapon=false;Object.assign(progressFilter,{enabled:false,hub:1,village:1})
+ c.noJewels=false;c.useWeapon=false;Object.assign(progressFilter,{enabled:false,hub:1,village:1,partial:false})
  c.locks=[];c.exclude=[];c.sort='高防御';charmQuery.value='';setup.value=false
 }
 const library=computed(()=>props.charms.map(item=>({item,key:charmId(item),text:charmText(item)})))
@@ -241,8 +242,9 @@ function reason(s:Step){
   <section class="hunt">
    <StageFilter :base="base"/>
    <template v-if="stage">
-    <small>{{tr('按阶段初始防御排名。留空技能可直接查装备。')}}</small>
-    <label class="pickCharm" v-if="base.weapon"><input type="checkbox" v-model="c.useWeapon">{{tr('使用自备武器 · {0}',db.types[base.type].lines[base.weapon.id].name)}}</label>
+    <small>{{tr('按可达强化等级排名。留空技能可直接查装备。')}}</small>
+    <label class="pickCharm" v-if="base.weapon&&allowed"><input type="checkbox" v-model="c.useWeapon">{{tr('使用自备武器 · {0}',db.types[base.type].lines[base.weapon.id].name)}}</label>
+    <small v-if="!allowed">{{tr('当前武器超出进度或来源待核，本次不带武器。')}}</small>
    </template>
    <div class="tabs sources socketsMode">
     <button v-for="off in [false,true]" :aria-pressed="c.noJewels===off" :class="{on:c.noJewels===off}" @click="c.noJewels=off"><component :is="off?Ban:Gem"/>{{off?tr('不插珠'):tr('自动装珠')}}</button>
@@ -351,7 +353,7 @@ function reason(s:Step){
    <div class="insignia"><Badge part="crest"/></div>
    <template v-if="c.status==='idle'">
     <h2>{{stage&&!c.ids.length?tr('按进度筛选'):tr('想发动哪些技能？')}}</h2>
-    <p>{{stage&&!c.ids.length?tr('按阶段初始防御排名。留空技能可直接查装备。'):tr('选择目标技能和护石范围，搜索五件防具的组合。')}}<br>{{c.noJewels?tr('不使用任何装饰珠，保留全部孔位'):tr('每套结果会列出武器、防具和护石的装珠位置。')}}</p>
+    <p>{{stage&&!c.ids.length?tr('按可达强化等级排名。留空技能可直接查装备。'):tr('选择目标技能和护石范围，搜索五件防具的组合。')}}<br>{{c.noJewels?tr('不使用任何装饰珠，保留全部孔位'):tr('每套结果会列出武器、防具和护石的装珠位置。')}}</p>
     <button class="outline" v-if="!c.ids.length" @click="preset"><Sparkles/>{{tr('选用弱点特效 + 超会心')}}</button>
     <button class="outline" v-else-if="!charms.length&&c.use!=='none'" @click="emit('go','charms')"><Gem/>{{tr('前往护石库')}}</button>
     <div class="tokens goals" v-else><span v-for="s in selected">{{s.name}}</span></div>
@@ -374,7 +376,7 @@ function reason(s:Step){
   </div>
   <template v-else>
    <div class="scopeNote" v-if="stage||c.noJewels">
-    <span v-if="stage">{{tr('按阶段初始防御排名')}}</span>
+    <span v-if="stage">{{tr('按可达强化等级排名')}}</span>
     <span v-if="c.noJewels">{{tr('不插珠')}}</span>
    </div>
    <div class="partial" :class="{complete:!lower.length&&!missed.length}" v-if="required.length||lower.length||missed.length">

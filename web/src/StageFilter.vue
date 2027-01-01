@@ -2,12 +2,13 @@
 import {computed} from 'vue'
 import {tr} from './i18n'
 import {progressFilter as f,stage} from './autoState'
-import {armorLevel,unlocked} from './progression'
+import {armorLevel,unlocked,weaponLevel} from './progression'
 import {parts,possible,type Fit} from './engine'
 import {db} from './data'
 import {MapPin} from 'lucide-vue-next'
 const props=defineProps<{base:Fit}>()
 const count=computed(()=>parts.reduce((n,p)=>n+Object.values(db.armor[p]).filter(a=>possible(a,props.base,db)&&armorLevel(a,stage.value)).length,0))
+const weapons=computed(()=>Object.values(db.types[props.base.type].lines).filter(w=>weaponLevel(w,stage.value)).length)
 const jewels=computed(()=>Object.values(db.jewels).filter(j=>unlocked(j.gate,stage.value)).length)
 const rank=(n:number,low:number)=>!n?tr('未推进'):(n<=low?tr('下位'):tr('上位'))+' ★'+n
 </script>
@@ -21,13 +22,16 @@ const rank=(n:number,low:number)=>!n?tr('未推进'):(n<=low?tr('下位'):tr('�
     <label>{{tr('村庄')}}<select v-model="f.village" :aria-label="tr('村庄')"><option v-for="n in 11" :value="n-1">{{rank(n-1,6)}}</option></select></label>
     <label>{{tr('集会所')}}<select v-model="f.hub" :aria-label="tr('集会所')"><option v-for="n in 14" :value="n-1">{{n<=8?rank(n-1,3):n===9?tr('上位')+' HR8':n===14?tr('G 位解禁'):'G ★'+(n-9)}}</option></select></label>
    </div>
-   <details><summary>{{tr('可选防具 {0} 件 · 装饰珠 {1} 种',count,jewels)}}</summary>
-    <small>{{tr('按社区星级筛选，排除活动标记和待核防具。按已知阶段起始等级计算防御，普通防具按 Lv.1。素材和前置任务需自行确认。')}}</small>
+   <label class="partialArmor"><input type="checkbox" v-model="f.partial">{{tr('包含生产素材来源待核的防具')}}</label>
+   <details><summary>{{tr('武器')}} {{weapons}} · {{tr('可选防具 {0} 件 · 装饰珠 {1} 种',count,jewels)}}</summary>
+    <small>{{tr('根据任务、素材和派生路线估算可达等级，排除活动标记及进度不明的防具。未覆盖所有委托和前置任务。')}}</small>
    </details>
   </template>
  </div>
 </template>
 <style>
+.partialArmor{display:flex;align-items:center;font-size:12px;gap:7px;margin-top:9px}
+.partialArmor input:not([hidden]){width:17px;height:17px;accent-color:var(--teal);flex:none}
 .stageFilter{font-size:13px;min-width:0}
 .stageToggle{display:flex;width:100%;font-weight:600;min-height:38px;gap:6px}
 .stageToggle span{margin-left:auto;font-weight:400;font-size:12px;color:var(--muted)}

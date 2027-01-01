@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import {tr,comma,exampleTitle,language,languages,switchLanguage,type Language} from './i18n.ts'
-import {armorLevel,unlocked} from './progression'
+import {armorLevel,unlocked,reachable} from './progression'
 import {stage,progressFilter,config as autoConfig} from './autoState'
 import {computed,ref,shallowRef,shallowReactive,watch,nextTick,onMounted,onUnmounted} from 'vue'
 import {ScanSearch,Gem,BookMarked,CircleHelp,Pencil,Save,Undo2,Redo2,Trash2,Plus,Search,Download,Upload,Check,SquareStack,ShieldCheck,RotateCcw,BookOpen,FileInput,GripVertical,LayoutPanelLeft,ChevronDown,Layers3,ArrowLeft,RefreshCcw} from 'lucide-vue-next'
@@ -11,6 +11,7 @@ import SkillsPage from './SkillsPage.vue'
 import {BookOpenCheck} from 'lucide-vue-next'
 import Landscape from './Landscape.vue'
 import Badge from './Badge.vue'
+import Craft from './Craft.vue'
 import Picker from './Picker.vue'
 import CharmEditor from './CharmEditor.vue'
 import CharmImport from './CharmImport.vue'
@@ -237,9 +238,14 @@ function info(s:Slot){
  const lv=f.value.armor[s]!.level
  return a.skills.filter(x=>x[2]<=lv).map(([t,n])=>db.trees[t].name+sign(n)).join('  ')||tr('防御 ')+a.defs[lv-1]
 }
+function validLevel(s:Slot,lv:number){
+ if(!stage.value||s==='charm')return true
+ if(s==='weapon')return !f.value.weapon||reachable(db.types[f.value.type].lines[f.value.weapon.id].levels[lv-1].g,stage.value)
+ return !f.value.armor[s]||lv<=armorLevel(gear(f.value,s),stage.value)
+}
 const outsideStage=computed(()=>slots.some(s=>{
  const a=s!=='weapon'&&s!=='charm'?f.value.armor[s]:null
- return (a&&s!=='weapon'&&s!=='charm'&&a.level>armorLevel(db.armor[s][a.id],stage.value))||
+ return (s==='weapon'&&f.value.weapon&&!validLevel(s,f.value.weapon.level))||(a&&s!=='weapon'&&s!=='charm'&&a.level>armorLevel(db.armor[s][a.id],stage.value))||
   f.value.jewels[s].some(id=>!unlocked(db.jewels[id].gate,stage.value))
 }))
 function max(s:Slot){
@@ -250,7 +256,7 @@ function max(s:Slot){
 }
 function setLevel(s:Slot|'all',lv:number){
  const x=clone(f.value)
- if(s==='all'){for(const p of parts)if(x.armor[p])x.armor[p]!.level=Math.min(lv,max(p))}
+ if(s==='all'){for(const p of parts)if(x.armor[p]){const cap=armorLevel(gear(x,p),stage.value);if(cap)x.armor[p]!.level=Math.min(lv,cap)}}
  else if(s==='weapon')x.weapon!.level=lv
  else if(s!=='charm')x.armor[s]!.level=lv
  change(x)
@@ -412,7 +418,7 @@ const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...
     <button class="link" @click="replace(blank())" :title="tr('清空装备，可撤销')"><RotateCcw/>{{tr('清空')}}</button>
    </div>
   </header>
-  <div class="boardStage" v-if="stage"><span>{{outsideStage?tr('已有防具、等级或珠子超出进度，原配装已保留。'):tr('按进度筛选')}}</span><button class="link" @click="progressFilter.enabled=false">{{tr('不限进度')}}</button></div>
+  <div class="boardStage" v-if="stage"><span>{{outsideStage?tr('已有装备、等级或珠子超出进度，原配装已保留。'):tr('按进度筛选')}}</span><button class="link" @click="progressFilter.enabled=false">{{tr('不限进度')}}</button></div>
   <div class="gearlegend"><span>{{tr('点装备更换')}}</span><span>{{tr('等级')}}</span><span>{{tr('点 ＋ 装珠 · 点珠子替换')}}</span></div>
   <template v-for="s in slots" :key="s">
    <div class="equiprow" :id="'row-'+s" :class="{selected:slot===s&&(!mobile||mobileOpen),jewelmode:target!==undefined}">
@@ -424,7 +430,7 @@ const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...
      </span>
     </button>
     <select v-if="s!=='charm'&&get(s)" :aria-label="label[s]+tr('等级')" :key="reset" :value="s==='weapon'?f.weapon!.level:f.armor[s]!.level" @change="setLevel(s,+($event.target as HTMLSelectElement).value)">
-     <option v-for="i in max(s)" :value="i">Lv.{{i}}</option>
+     <option v-for="i in max(s)" :disabled="!validLevel(s,i)" :value="i">Lv.{{i}}</option>
     </select>
     <button v-if="s==='charm'&&f.charm" class="link quick" @click="edit(f.charm)"><Pencil/>{{tr('编辑')}}</button>
     <Sockets :part="s" :ids="f.jewels[s]" :capacity="capacity(db,f,s)" :equipped="!!get(s)"
@@ -432,6 +438,7 @@ const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...
      :preview="slot===s&&target!==undefined?preview?.jewels[s]:undefined"
      @select="(index,cell)=>pick(s,index,undefined,cell)" @remove="remove(s,$event)"/>
    </div>
+   <Craft v-if="stage&&s!=='charm'&&get(s)" :fit="f" :slot="s" />
    <div :id="'after-'+s" class="insert"></div>
   </template>
   <footer class="flex">
@@ -528,7 +535,7 @@ const shownSets=computed(()=>saved.value.slice(0,setsShown.value).map(row=>({...
 <article><b>{{tr('数据边界')}}</b><p>{{tr('基础面板只合计装备本身，不推算战斗伤害与条件增益。效果列表展示已发动和复合包含的技能，不按武器过滤。护石库可导出本机全量备份，不校验整颗护石的随机生成条件。数据来自 M01 社区资料库。')}}</p></article>
  </section>
  </section>
- <div class="bottom"><Badge part="crest"/>{{tr('MHGU　·　猎装工坊　/　{0}',android?tr('安卓版 0.5.0 β5'):'v0.5.0 β5')}}</div>
+ <div class="bottom"><Badge part="crest"/>{{tr('MHGU　·　猎装工坊　/　{0}',android?tr('安卓版 0.5.0 β6'):'v0.5.0 β6')}}</div>
 </main>
 <div class="toast" role="status" v-if="note">{{note}}</div>
 </template>

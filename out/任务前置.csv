@@ -1,0 +1,251 @@
+﻿任务编号,任务,类别,星数,参考进度,前置编号,前置任务,证据
+105,A Fungal Hunt,Village,1★,村★1,101,Find the Ferns,iOS Low_Rank_Village
+107,Another Pack Attack,Village,1★,村★1,106,Wipe Out!,Low_Rank_Village
+203,Harvest Tour: Verdant Hills,Village,2★,村★2,219,Hunt Down the Velocidrome!,iOS
+204,Harvest Tour: Arctic Ridge,Village,2★,村★2,224,The Mountain Roughrider,iOS
+205,Harvest Tour: Misty Peaks,Village,2★,村★2,229,Arzuros the Azure Beast,iOS
+219,Hunt Down the Velocidrome!,Village,2★,村★2,220,Slay the Velociprey!,iOS Low_Rank_Village
+221,Bullfango Tango,Village,2★,村★2,219,Hunt Down the Velocidrome!,iOS
+222,Prime Premium Sashimi,Village,2★,村★2,219,Hunt Down the Velocidrome!,iOS
+223,Verdant Hills Accounting,Village,2★,村★2,219,Hunt Down the Velocidrome!,iOS
+224,The Mountain Roughrider,Village,2★,村★2,225,Slay the Giaprey!,iOS Low_Rank_Village
+226,A Pack of Blangos,Village,2★,村★2,224,The Mountain Roughrider,iOS
+227,Medicinal Mountain Herbs,Village,2★,村★2,224,The Mountain Roughrider,iOS
+228,Arctic Ridge Accounting,Village,2★,村★2,224,The Mountain Roughrider,iOS
+229,Arzuros the Azure Beast,Village,2★,村★2,230,Bye Bye Jaggia,iOS
+231,Howling Harassment,Village,2★,村★2,229,Arzuros the Azure Beast,iOS
+232,Fungal Fad,Village,2★,村★2,229,Arzuros the Azure Beast,iOS
+234,Misty Peaks Accounting,Village,2★,村★2,229,Arzuros the Azure Beast,iOS
+318,Local Threat,Village,3★,村★3,219,Hunt Down the Velocidrome!,iOS
+319,Into the Wyvern's Den,Village,3★,村★3,318,Local Threat,iOS
+323,The Shadow in the Mountains,Village,3★,村★3,224,The Mountain Roughrider,iOS Low_Rank_Village
+324,No Go on the Popo,Village,3★,村★3,323,The Shadow in the Mountains,iOS
+328,Royal Spit Take,Village,3★,村★3,229,Arzuros the Azure Beast,iOS Low_Rank_Village
+329,A Forest Fracas,Village,3★,村★3,328,Royal Spit Take,iOS
+332,Current Events,Village,3★,村★3,308,Tumultuous Sprouts,iOS
+332,Current Events,Village,3★,村★3,309,Tumultuous Sprouts,iOS
+336,Moofah Must-haves,Village,3★,村★3,208,On the Rebound,Low_Rank_Village
+338,Sunsnug Isle Rescue!,Village,3★,村★3,233,Sunsnug Sprout Courier,Low_Rank_Village
+339,Robbed Blind,Village,3★,村★3,308,Tumultuous Sprouts,iOS
+339,Robbed Blind,Village,3★,村★3,309,Tumultuous Sprouts,iOS
+403,Wyvern of the Wind,Village,4★,村★4,415,Hungry Eyes,iOS
+406,A Unique Cuppa,Village,4★,村★4,341,Travelers in Trouble,Low_Rank_Village
+410,Noise Violation,Village,4★,村★4,422,Serpentine Samba,iOS
+412,Hunt-a-thon: Velocidrome,Village,4★,村★4,314,Cancer of the Dunes,Low_Rank_Village
+416,Royal Pains,Village,4★,村★4,331,Royal Honey Hunt,Low_Rank_Village
+420,Hunt-a-thon: Daimyo Hermitaur,Village,4★,村★4,310,Fishy Favor,Low_Rank_Village
+421,Marshlands Mission,Village,4★,村★4,426,Crustacean Infatuation,iOS
+504,The Thunderclaw Wyvern,Village,5★,村★5,319,Into the Wyvern's Den,iOS
+507,Hunt-a-thon: Khezu,Village,5★,村★5,501,The Dark Age,Low_Rank_Village
+508,The Unwavering Colossus,Village,5★,村★5,324,No Go on the Popo,iOS
+509,Lagiacrus Fuss,Village,5★,村★5,416,Royal Pains,Low_Rank_Village
+510,The Entrancing Water Dancer,Village,5★,村★5,329,A Forest Fracas,iOS
+514,Hunt-a-thon: Gypceros,Village,5★,村★5,501,The Dark Age,Low_Rank_Village
+607,The Perilous Pair,Village,6★,村★6+集★2,10220,Ahoy! Royal Ludroth!,Low_Rank_Village
+612,Break the Brachydios,Village,6★,村★6,610,Brachydios Mio!,iOS
+615,Drawing the Waterline,Village,6★,村★6,412,Hunt-a-thon: Velocidrome,Low_Rank_Village
+618,It's Electric,Village,6★,村★6,619,The White Brute,iOS
+621,The Fated Four,Village,6★,村★6,620,Stop the Wheel,iOS
+622,Advanced: Fungus Fetchin',Village,6★,村★6+HR8,10519,Liver and Let Die,Low_Rank_Village
+623,Advanced: Jurassic Treasure,Village,6★,村★6+HR8,404,Jurassic Treasure: The Bug,Low_Rank_Village
+624,Advanced: Sly Swooper,Village,6★,村★6+HR8,601,The Scorching Blade,Low_Rank_Village
+625,Advanced: Invoking Rath,Village,6★,村★6+HR8,10722,Hellfire Star,Low_Rank_Village
+626,Advanced: Seismic Scares,Village,6★,村★6+HR8,10724,"Tigrex, Tigrex, Burning Bright",Low_Rank_Village
+627,Advanced: Twinkle Toes,Village,6★,村★6+HR8,631,Advanced: Seeing Red,Low_Rank_Village
+629,Advanced: The Goliaths,Village,6★,村★6+HR8,336,Moofah Must-haves,Low_Rank_Village
+630,Advanced: Barrage of Blue,Village,6★,村★6+HR8,628,Advanced: Seltas Queen,Low_Rank_Village
+631,Advanced: Seeing Red,Village,6★,村★6+HR8,630,Advanced: Barrage of Blue,Low_Rank_Village
+632,Advanced: Nothing is Sacred,Village,6★,村★6+HR8,407,Hunt-a-thon: Gendrome,Low_Rank_Village
+634,Advanced: Invisible Thief,Village,6★,村★6+HR8,624,Advanced: Sly Swooper,Low_Rank_Village
+634,Advanced: Invisible Thief,Village,6★,村★6+HR8,10768,Legendary Skills?,Low_Rank_Village
+635,Advanced: Teostra's Return,Village,6★,村★6+HR8,10768,Legendary Skills?,Low_Rank_Village
+638,Advanced: The Field's a Stage,Village,6★,村★6+HR8,636,Advanced: Might is Right,iOS Low_Rank_Village
+638,Advanced: The Field's a Stage,Village,6★,村★6+HR8,637,Advanced: State in Flux,iOS Low_Rank_Village
+709,Poisoned for Action,Village,7★,村★7,717,A Friend in Need,High_Rank_Village
+710,Spit It Out,Village,7★,村★7,717,A Friend in Need,High_Rank_Village
+711,Fashion Victim,Village,7★,村★7,716,Taking Royal Liberties,High_Rank_Village
+715,Brave New Ore,Village,7★,村★7,716,Taking Royal Liberties,High_Rank_Village
+716,Taking Royal Liberties,Village,7★,村★7,709,Poisoned for Action,High_Rank_Village
+716,Taking Royal Liberties,Village,7★,村★7,710,Spit It Out,High_Rank_Village
+716,Taking Royal Liberties,Village,7★,村★7,730,Husk Hunter,High_Rank_Village
+717,A Friend in Need,Village,7★,村★7,703,Bug Appétit Encore,High_Rank_Village
+717,A Friend in Need,Village,7★,村★7,705,Investment Flanking,High_Rank_Village
+730,Husk Hunter,Village,7★,村★7,717,A Friend in Need,High_Rank_Village
+736,Season's Eatings,Village,7★,村★7+集★2,10214,Fresh is Best,High_Rank_Village
+804,Bloof!,Village,8★,村★8,809,Airship Upgrade: Plesioth,High_Rank_Village
+804,Bloof!,Village,8★,村★8,811,Airship Upgrade: Lavasioth,High_Rank_Village
+804,Bloof!,Village,8★,村★8,814,Airship Upgrade: Nargacuga,High_Rank_Village
+809,Airship Upgrade: Plesioth,Village,8★,村★8,802,Perfectly Normal Rock,High_Rank_Village
+809,Airship Upgrade: Plesioth,Village,8★,村★8,807,Grapes of Rathian,High_Rank_Village
+809,Airship Upgrade: Plesioth,Village,8★,村★8,808,It's Gonna Eat Me!,High_Rank_Village
+811,Airship Upgrade: Lavasioth,Village,8★,村★8,802,Perfectly Normal Rock,High_Rank_Village
+811,Airship Upgrade: Lavasioth,Village,8★,村★8,807,Grapes of Rathian,High_Rank_Village
+811,Airship Upgrade: Lavasioth,Village,8★,村★8,808,It's Gonna Eat Me!,High_Rank_Village
+813,The Perils of Commerce,Village,8★,村★8,806,Primal Forest Arachnids,High_Rank_Village
+814,Airship Upgrade: Nargacuga,Village,8★,村★8,802,Perfectly Normal Rock,High_Rank_Village
+814,Airship Upgrade: Nargacuga,Village,8★,村★8,807,Grapes of Rathian,High_Rank_Village
+814,Airship Upgrade: Nargacuga,Village,8★,村★8,808,It's Gonna Eat Me!,High_Rank_Village
+818,"It's Not Uragaan's, It's Mine!",Village,8★,村★8,802,Perfectly Normal Rock,High_Rank_Village
+818,"It's Not Uragaan's, It's Mine!",Village,8★,村★8,807,Grapes of Rathian,High_Rank_Village
+818,"It's Not Uragaan's, It's Mine!",Village,8★,村★8,808,It's Gonna Eat Me!,High_Rank_Village
+832,A Cure for Laziness,Village,8★,村★8,809,Airship Upgrade: Plesioth,High_Rank_Village
+832,A Cure for Laziness,Village,8★,村★8,811,Airship Upgrade: Lavasioth,High_Rank_Village
+832,A Cure for Laziness,Village,8★,村★8,814,Airship Upgrade: Nargacuga,High_Rank_Village
+833,The Furtilizer That Time Furgot,Village,8★,村★8,806,Primal Forest Arachnids,High_Rank_Village
+901,Airship Upgrade: Barioth,Village,9★,村★9,916,Ruined and Tarnished,High_Rank_Village
+907,"Man, Mizutsune Again?",Village,9★,村★9,905,Whatdunnit,High_Rank_Village
+907,"Man, Mizutsune Again?",Village,9★,村★9,917,Rathalos Topping,High_Rank_Village
+907,"Man, Mizutsune Again?",Village,9★,村★9,929,Ruler of the Frozen Seaway,High_Rank_Village
+908,"Alas, Astalos Again",Village,9★,村★9,905,Whatdunnit,High_Rank_Village
+908,"Alas, Astalos Again",Village,9★,村★9,917,Rathalos Topping,High_Rank_Village
+908,"Alas, Astalos Again",Village,9★,村★9,929,Ruler of the Frozen Seaway,High_Rank_Village
+909,"Groan, Gammoth Again",Village,9★,村★9,905,Whatdunnit,High_Rank_Village
+909,"Groan, Gammoth Again",Village,9★,村★9,917,Rathalos Topping,High_Rank_Village
+909,"Groan, Gammoth Again",Village,9★,村★9,929,Ruler of the Frozen Seaway,High_Rank_Village
+910,"Great, Glavenus Again",Village,9★,村★9,905,Whatdunnit,High_Rank_Village
+910,"Great, Glavenus Again",Village,9★,村★9,917,Rathalos Topping,High_Rank_Village
+910,"Great, Glavenus Again",Village,9★,村★9,929,Ruler of the Frozen Seaway,High_Rank_Village
+913,Earn Your Gear,Village,9★,村★9,905,Whatdunnit,High_Rank_Village
+914,Fearful Symmetry,Village,9★,村★9+HR8,625,Advanced: Invoking Rath,High_Rank_Village
+914,Fearful Symmetry,Village,9★,村★9+HR8,10730,Wyverns All Around Us,High_Rank_Village
+925,Pheromone Moans,Village,9★,村★9,509,Lagiacrus Fuss,High_Rank_Village
+933,Interruption: Eggstra Delivery,Village,9★,村★9,905,Whatdunnit,High_Rank_Village
+935,Snowball Skirmish,Village,9★,村★9+集★1,10115,Ingredient Hunter,High_Rank_Village
+936,Sky Tribe: Rice to the Occasion,Village,9★,村★9,906,Wish upon a...Gravios?,High_Rank_Village
+1009,Advanced: Steel Yourself,Village,10★,村★10+解禁,1039,Blazing Black of a Dark God,High_Rank_Village
+1011,Advanced: Empire of the Sun,Village,10★,村★10+解禁,1039,Blazing Black of a Dark God,High_Rank_Village
+1012,Advanced: Wrong One Silver,Village,10★,村★10+解禁,1039,Blazing Black of a Dark God,High_Rank_Village
+1013,Advanced: Heart of Gold,Village,10★,村★10+解禁,1012,Advanced: Wrong One Silver,High_Rank_Village
+1017,King of Hellfire,Village,10★,村★10+集★7,10722,Hellfire Star,High_Rank_Village
+1018,The Seat of a God,Village,10★,村★10+集★7,10722,Hellfire Star,High_Rank_Village
+1019,Stormlord,Village,10★,村★10+集★7,10722,Hellfire Star,High_Rank_Village
+1026,Grave Peril,Village,10★,村★10+集★7,10722,Hellfire Star,High_Rank_Village
+1027,Advanced: Monster Hunter!,Village,10★,村★10+解禁,1039,Blazing Black of a Dark God,High_Rank_Village
+1028,Advanced: Proof of a Champion,Village,10★,村★10+解禁,1039,Blazing Black of a Dark God,High_Rank_Village
+1029,Advanced: Wycademy Challenge,Village,10★,村★10+解禁,1039,Blazing Black of a Dark God,High_Rank_Village
+1030,Advanced: Guild's Greatest Hit,Village,10★,村★10+解禁,1039,Blazing Black of a Dark God,High_Rank_Village
+1031,Deviljho Dispossession,Village,10★,村★10,1001,Thousand-Blade Brouhaha,High_Rank_Village
+1040,Advanced: Ranging Rathalos,Village,10★,村★10+解禁,639,Advanced: Wrath of Rath,High_Rank_Village
+1040,Advanced: Ranging Rathalos,Village,10★,村★10+解禁,1039,Blazing Black of a Dark God,High_Rank_Village
+1041,Advanced: Roaring in the Ridge,Village,10★,村★10+解禁,640,Advanced: The Golden Pair,High_Rank_Village
+1041,Advanced: Roaring in the Ridge,Village,10★,村★10+解禁,1039,Blazing Black of a Dark God,High_Rank_Village
+1042,Advanced: Moonlight Zinogre,Village,10★,村★10+解禁,641,Advanced: Out of the Fry Pan,High_Rank_Village
+1042,Advanced: Moonlight Zinogre,Village,10★,村★10+解禁,1039,Blazing Black of a Dark God,High_Rank_Village
+1044,Advanced: Trial at the Pinnacle,Village,10★,村★10+解禁,1012,Advanced: Wrong One Silver,High_Rank_Village
+1044,Advanced: Trial at the Pinnacle,Village,10★,村★10+解禁,1013,Advanced: Heart of Gold,High_Rank_Village
+1045,Advanced: Karma Chameleos,Village,10★,村★10+解禁,1039,Blazing Black of a Dark God,High_Rank_Village
+1051,Advanced: Jurassic Pair,Village,10★,村★10+解禁,1039,Blazing Black of a Dark God,High_Rank_Village
+1052,Advanced: Quarrel Quelling,Village,10★,村★10+解禁,1039,Blazing Black of a Dark God,High_Rank_Village
+1055,Advanced: Ultimate Generation,Village,10★,村★10+解禁,1039,Blazing Black of a Dark God,High_Rank_Village
+10124,The Ingredient of Legend,Hub,1★,村★2+集★1,224,The Mountain Roughrider,Low_Rank_Hub
+10214,Fresh is Best,Hub,2★,村★2+集★2,229,Arzuros the Azure Beast,Low_Rank_Hub
+10305,Fossilized Memories,Hub,3★,村★5+集★3,514,Hunt-a-thon: Gypceros,Low_Rank_Hub
+10313,Lagiacrushed,Hub,3★,村★4+集★3,418,Island Menace,Low_Rank_Hub
+10315,Isle About that Bass,Hub,3★,村★4+集★3,10313,Lagiacrushed,Low_Rank_Hub
+10432,Clash of Rivals,Hub,4★,村★6+集★4,601,The Scorching Blade,High_Rank_Hub
+10506,So Notable: Kecha Wacha,Hub,5★,集★5,10421,So Notable: Great Maccao,High_Rank_Hub
+10512,Spotted Beauty,Hub,5★,村★2+集★5,10529,Twin Velocidrome,High_Rank_Hub
+10519,Liver and Let Die,Hub,5★,村★2+集★5,229,Arzuros the Azure Beast,High_Rank_Hub
+10524,Nargacuga Throwdown,Hub,5★,村★2+集★5,224,The Mountain Roughrider,High_Rank_Hub
+10527,Line in the Sand,Hub,5★,村★2+集★5,10529,Twin Velocidrome,High_Rank_Hub
+10529,Twin Velocidrome,Hub,5★,村★2+集★5,206,Vaulting Outlaw,High_Rank_Hub
+10530,The New Tenant,Hub,5★,村★5+集★5,10305,Fossilized Memories,High_Rank_Hub
+10532,Awful Guest,Hub,5★,村★3+集★5,335,The Fungus Among Us,High_Rank_Hub
+10533,Poisonous Pair,Hub,5★,村★2+集★5,10529,Twin Velocidrome,High_Rank_Hub
+10540,Desert Brawlers,Hub,5★,村★6+集★5,608,The Hero's Journey,High_Rank_Hub
+10604,Watch Your Steppe,Hub,6★,HR8,10722,Hellfire Star,High_Rank_Hub
+10649,Triple Toady Terror,Hub,6★,集★6,10650,The Coal Still Burns,High_Rank_Hub
+10651,Woe Malfestio,Hub,6★,村★4+集★6,406,A Unique Cuppa,High_Rank_Hub
+10656,The Plesioth Adventure,Hub,6★,村★6+HR8,635,Advanced: Teostra's Return,High_Rank_Hub
+10657,Daimyo of the Deserted Island,Hub,6★,村★6+HR8,635,Advanced: Teostra's Return,High_Rank_Hub
+10661,Bring On the Shogun,Hub,6★,村★6+HR8,635,Advanced: Teostra's Return,High_Rank_Hub
+10665,Minion Audition Imposition,Hub,6★,村★6+集★6,10432,Clash of Rivals,High_Rank_Hub
+10706,So Notable: Seregios,Hub,7★,集★7,10506,So Notable: Kecha Wacha,High_Rank_Hub
+10709,The Hapless Bodyguard,Hub,7★,集★7,10631,Coal Hearted,High_Rank_Hub
+10711,The Yukumo Gal Special,Hub,7★,村★5+集★7,507,Hunt-a-thon: Khezu,High_Rank_Hub
+10712,Repaying the Favor,Hub,7★,集★7,10213,Finishing the Job,High_Rank_Hub
+10723,Putting the Gore in Magala,Hub,7★,HR8,10604,Watch Your Steppe,High_Rank_Hub
+10724,"Tigrex, Tigrex, Burning Bright",Hub,7★,HR8,10664,The Magma's Rage,High_Rank_Hub
+10730,Wyverns All Around Us,Hub,7★,HR8,10722,Hellfire Star,High_Rank_Hub
+10735,The Wolf and the Footbath,Hub,7★,村★2+HR8,229,Arzuros the Azure Beast,High_Rank_Hub
+10736,The Thieving Gypceros,Hub,7★,集★7,10709,The Hapless Bodyguard,High_Rank_Hub
+10737,Steam and Smoke,Hub,7★,村★2+HR8,10735,The Wolf and the Footbath,High_Rank_Hub
+10739,Primal Forest Defense,Hub,7★,村★6+HR8,632,Advanced: Nothing is Sacred,High_Rank_Hub
+10740,The End of the Trials,Hub,7★,村★6+HR8,628,Advanced: Seltas Queen,High_Rank_Hub
+10740,The End of the Trials,Hub,7★,村★6+HR8,10755,Triumphant Rage,High_Rank_Hub
+10741,The Descending Fog,Hub,7★,村★6+HR8,10744,The Marshlands Nightmare,High_Rank_Hub
+10742,Searching for Secret Baths,Hub,7★,村★2+HR8,10737,Steam and Smoke,High_Rank_Hub
+10743,Show Me Your Shaka-Strength,Hub,7★,村★6+集★7,10665,Minion Audition Imposition,High_Rank_Hub
+10744,The Marshlands Nightmare,Hub,7★,村★6+HR8,627,Advanced: Twinkle Toes,High_Rank_Hub
+10752,Usurpers of the Throne,Hub,7★,集★7,10750,Ring of the Silver Sol,High_Rank_Hub
+10752,Usurpers of the Throne,Hub,7★,集★7,10751,Ring of the Golden Lune,High_Rank_Hub
+10755,Triumphant Rage,Hub,7★,村★6+HR8,10741,The Descending Fog,High_Rank_Hub
+10768,Legendary Skills?,Hub,7★,HR8,10722,Hellfire Star,High_Rank_Hub
+10772,Following the Fallen,Hub,7★,HR8,10750,Ring of the Silver Sol,High_Rank_Hub
+10773,Fool's Gold,Hub,7★,HR8,10751,Ring of the Golden Lune,High_Rank_Hub
+10774,Shining Examples,Hub,7★,HR8,10772,Following the Fallen,High_Rank_Hub
+10774,Shining Examples,Hub,7★,HR8,10773,Fool's Gold,High_Rank_Hub
+11104,Riverside Rumble,Hub,G1★,G★1,11130,Water Fight,G_Rank_Hub
+11110,Pleasantly Sozzled,Hub,G1★,G★1,11109,"Lost, But Not for Long",G_Rank_Hub
+11113,Daimyo Hermitaur Flambé,Hub,G1★,村★2+G★1,10124,The Ingredient of Legend,G_Rank_Hub
+11116,Sweetheart's Pick: Lofty Ludroth,Hub,G1★,村★5+G★1,10711,The Yukumo Gal Special,G_Rank_Hub
+11116,Sweetheart's Pick: Lofty Ludroth,Hub,G1★,村★5+G★1,11109,"Lost, But Not for Long",G_Rank_Hub
+11124,After That Bird!,Hub,G1★,村★8+G★1,813,The Perils of Commerce,G_Rank_Hub
+11124,After That Bird!,Hub,G1★,村★8+G★1,11109,"Lost, But Not for Long",G_Rank_Hub
+11129,The Bird Who Wood Be King,Hub,G1★,村★6+G★1,634,Advanced: Invisible Thief,G_Rank_Hub
+11206,Treasure Pinnacle: Rice,Hub,G2★,村★6+G★2,623,Advanced: Jurassic Treasure,G_Rank_Hub
+11206,Treasure Pinnacle: Rice,Hub,G2★,村★6+G★2,11209,Feeding Time,G_Rank_Hub
+11208,Chilled to the Marrow,Hub,G2★,村★2+G★2,10742,Searching for Secret Baths,G_Rank_Hub
+11208,Chilled to the Marrow,Hub,G2★,村★2+G★2,11205,That's No Rock...,G_Rank_Hub
+11210,Sky Tribe: Savior of the Skyway,Hub,G2★,村★9+G★2,936,Sky Tribe: Rice to the Occasion,G_Rank_Hub
+11211,Share the Load (and the Reward),Hub,G2★,村★2+G★2,10529,Twin Velocidrome,G_Rank_Hub
+11213,Earn Your Strength,Hub,G2★,村★9+G★2,913,Earn Your Gear,G_Rank_Hub
+11214,Feeling Generally Crabby,Hub,G2★,村★9+G★2,914,Fearful Symmetry,G_Rank_Hub
+11215,A Coil to Arms,Hub,G2★,村★5+G★2,507,Hunt-a-thon: Khezu,G_Rank_Hub
+11215,A Coil to Arms,Hub,G2★,村★5+G★2,11209,Feeding Time,G_Rank_Hub
+11216,Face-off in the Jungle,Hub,G2★,G★2,10723,Putting the Gore in Magala,G_Rank_Hub
+11224,The Legend of King Apple,Hub,G2★,G★2,10653,Nibeling on Apples,G_Rank_Hub
+11233,Please Plesioth Me!,Hub,G2★,村★9+G★2,935,Snowball Skirmish,G_Rank_Hub
+11241,Minion's Devotion,Hub,G2★,村★6+G★2,10743,Show Me Your Shaka-Strength,G_Rank_Hub
+11241,Minion's Devotion,Hub,G2★,村★6+G★2,11209,Feeding Time,G_Rank_Hub
+11242,So Notable: Hyper Hermitaur,Hub,G2★,G★2,10706,So Notable: Seregios,G_Rank_Hub
+11244,Commission: Hyper Kecha Wacha,Hub,G2★,G★2,11239,Commission: Basarios,G_Rank_Hub
+11249,Afro Soul Is a Way of Life,Hub,G2★,G★2,10317,Fro Shizzle,G_Rank_Hub
+11249,Afro Soul Is a Way of Life,Hub,G2★,G★2,11205,That's No Rock...,G_Rank_Hub
+100202,Jurassic Fungologist,Village,2★,村★2,100201,Prowler's First Errand,Low_Rank_Village
+100203,Lucky Frontier Cat,Village,2★,村★2,100202,Jurassic Fungologist,Low_Rank_Village
+100301,Verdant Hills Bully,Village,3★,村★3,100202,Jurassic Fungologist,iOS Low_Rank_Village
+100302,Lucky Hills Cat,Village,3★,村★3,100301,Verdant Hills Bully,iOS Low_Rank_Village
+100303,The Mining Drag,Village,3★,村★3,100301,Verdant Hills Bully,iOS Low_Rank_Village
+100304,Felyne Fishing Weekly,Village,3★,村★3,100301,Verdant Hills Bully,iOS Low_Rank_Village
+100305,Grooming the Moofahs,Village,3★,村★3,100301,Verdant Hills Bully,iOS Low_Rank_Village
+100401,Great Maccao Headbreaker,Village,4★,村★4,100306,Bug Reports,iOS Low_Rank_Village
+100402,Dash It All,Village,4★,村★4,100401,Great Maccao Headbreaker,iOS Low_Rank_Village
+100403,An Offer You Can't Refuse,Village,4★,村★4,100401,Great Maccao Headbreaker,iOS Low_Rank_Village
+100404,The Secret Ingredient,Village,4★,村★4,100401,Great Maccao Headbreaker,iOS Low_Rank_Village
+100501,Blood Red Marshlands,Village,5★,村★5,100405,Marshlands Fishing?,iOS
+100501,Blood Red Marshlands,Village,5★,村★5,100406,Arctic Point Expedition,iOS
+100502,An Offer You Can't Relieve,Village,5★,村★5,100501,Blood Red Marshlands,iOS Low_Rank_Village
+100503,Uroktor Hide 'n Seek,Village,5★,村★5,100501,Blood Red Marshlands,iOS Low_Rank_Village
+100504,Into the Volcano,Village,5★,村★5,100501,Blood Red Marshlands,iOS Low_Rank_Village
+100601,The Right Cattitude,Village,6★,村★6,100505,Kut-Ku Earbreaker,iOS Low_Rank_Village
+100602,D. Hermitaur Shellbreaker,Village,6★,村★6,100601,The Right Cattitude,iOS Low_Rank_Village
+100603,Surrounded by Blue and Green,Village,6★,村★6,100601,The Right Cattitude,iOS Low_Rank_Village
+100604,Poison and Fangs,Village,6★,村★6,100601,The Right Cattitude,iOS Low_Rank_Village
+110402,We Cat All Be Heroes,Hub,4★,集★4,110401,The Grandmeowster's Trials,High_Rank_Hub
+110403,Fois Gras Faux Pas,Hub,4★,集★4,110401,The Grandmeowster's Trials,High_Rank_Hub
+110404,Splash in the Moonlight,Hub,4★,集★4,110401,The Grandmeowster's Trials,High_Rank_Hub
+110501,"Calm, Cool, and Collected",Hub,5★,集★5,110401,The Grandmeowster's Trials,High_Rank_Hub
+110502,Kecha Wacha Earbreaker,Hub,5★,集★5,110501,"Calm, Cool, and Collected",High_Rank_Hub
+110503,Fish On!,Hub,5★,集★5,110501,"Calm, Cool, and Collected",High_Rank_Hub
+110504,Lucky Volcano Cat,Hub,5★,集★5,110501,"Calm, Cool, and Collected",High_Rank_Hub
+110505,Under the Blazing Sun,Hub,5★,集★5,110501,"Calm, Cool, and Collected",High_Rank_Hub
+110601,Everywhere You Look,Hub,6★,集★6,110501,"Calm, Cool, and Collected",High_Rank_Hub
+110602,Malfestio Headbreaker,Hub,6★,集★6,110601,Everywhere You Look,High_Rank_Hub
+110603,The Snow Must Go On,Hub,6★,集★6,110601,Everywhere You Look,High_Rank_Hub
+110701,The Ball's in Your Court,Hub,7★,集★7,110601,Everywhere You Look,High_Rank_Hub
+110702,Uragaan Shellbreaker,Hub,7★,集★7,110701,The Ball's in Your Court,High_Rank_Hub
+110703,"Poison, Poison, Go Away",Hub,7★,集★7,110701,The Ball's in Your Court,High_Rank_Hub
+110704,Meownster Hunter,Hub,7★,HR8,10722,Hellfire Star,High_Rank_Hub
+111202,Thank-You Gift,Hub,G2★,G★2,111201,Primal Furrontier,G_Rank_Hub
+111203,Royal Ludroth Manebreaker,Hub,G2★,G★2,111201,Primal Furrontier,G_Rank_Hub

@@ -5,7 +5,7 @@ import {Search,Trash2,Plus,ChevronsDown,ChevronsUp,X,Check,Gem,ChevronRight,Layo
 import {label,possible,wholeSet,fillSet,clone,sign,adapt,type Fit,type Slot,type Charm} from './engine'
 import {aliases,db,match,charmText,charmKey,treeIndex} from './data'
 import {stage} from './autoState'
-import {armorLevel,unlocked} from './progression'
+import {armorLevel,unlocked,weaponLevel,reachable} from './progression'
 import StageFilter from './StageFilter.vue'
 import {parts} from './engine'
 import Badge from './Badge.vue'
@@ -52,17 +52,18 @@ const all=computed<Row[]>(()=>{
    equipped:!!current.charm&&charmKey(c)===charmKey(current.charm),
    search:[...aliases(db.charms[c.grade]),charmText(c),...c.skills.map(x=>treeIndex[x[0]])].join('|')
  }))
- if(s==='weapon')return Object.values(db.types[type.value].lines).map(w=>{
-   const top=w.levels.at(-1)!
+ if(s==='weapon')return Object.values(db.types[type.value].lines).filter(w=>weaponLevel(w,stage.value)).map(w=>{
+   const lv=weaponLevel(w,stage.value)
+   const top=w.levels[lv-1]
    return {id:w.id,name:w.name,note:[top.form,tr('攻击 ')+top.attack,tr('会心 ')+top.affinity,top.element].filter(Boolean).join(' · '),
-    slots:top.slots,lv:w.levels.length,rare:w.rare,equipped:type.value===current.type&&current.weapon?.id===w.id,
-    search:[...aliases(w),w.name.replace(/[？?]/g,''),...w.levels.map(x=>x.form),top.element].join('|')}
+    slots:top.slots,lv,rare:w.rare,equipped:type.value===current.type&&current.weapon?.id===w.id,
+    search:[...aliases(w).slice(0,stage.value?3:undefined),w.name.replace(/[？?]/g,''),...w.levels.filter(x=>reachable(x.g,stage.value)).map(x=>x.form),top.element].join('|')}
  })
  return Object.values(db.armor[s]).filter(a=>possible(a,current,db)&&armorLevel(a,stage.value)).map(a=>{
    const lv=armorLevel(a,stage.value)
    return {
    id:a.id,name:a.name,rare:a.rare,slots:a.slots,lv,
-   note:[tr('防 ')+a.defs[lv-1],tr(a.style),a.torso?tr('胴系统倍加'):'',...a.skills.filter(x=>x[2]<=lv).map(([t,n,l])=>db.trees[t].name+sign(n)+(l>1?'(Lv.'+l+')':''))].filter(Boolean).join(' · '),
+   note:[stage.value&&a.partial?tr('来源待核'):'',tr('防 ')+a.defs[lv-1],tr(a.style),a.torso?tr('胴系统倍加'):'',...a.skills.filter(x=>x[2]<=lv).map(([t,n,l])=>db.trees[t].name+sign(n)+(l>1?'(Lv.'+l+')':''))].filter(Boolean).join(' · '),
    search:[a.name,a.en,a.ja,a.series,...a.aliases,a.torso?treeIndex[203]:'',...a.skills.filter(x=>x[2]<=lv&&x[1]>0).map(x=>treeIndex[x[0]])].join('|'),
    equipped:current.armor[s]?.id===a.id,full:wholeSet(db,current,a.id)&&parts.every(p=>armorLevel(db.armor[p][a.id],stage.value)>0)
  }})
@@ -129,7 +130,7 @@ function peek(r:Row,full=false){
 </script>
 <template>
 <section class="panel picker" ref="pool" :class="{'gem-picker':isGem,'gem-grid':isGem&&dense}">
- <StageFilter v-if="isGem||mode==='armor'" :base="fit"/>
+ <StageFilter v-if="mode!=='charm'" :base="mode==='weapon'?{...fit,type}:fit"/>
  <div class="pin" ref="head">
   <header class="flex">
    <h2><Gem v-if="isGem"/><Badge v-else :part="slot"/>{{title}}</h2>

@@ -67,6 +67,29 @@ for t,i,zh,rar in q('select type_id,id,zh,rarity from weapon'):
 for t,i,form,slots,attack,defense,aff,an,ap,el,v,el2,v2 in q('select type_id,weapon_id,form_en,slots,attack,defense,affinity,aff_negative,aff_positive,element,element_value,element2,element2_value from weapon_level order by type_id,weapon_id,level'):
     data['types'][t]['lines'][i]['levels'].append(dict(form=form,slots=slots,attack=attack,defense=defense,
         affinity=str(aff)+'%' if aff!=None else f'{an}% / +{ap}%',element=' · '.join(f'{s} {n}' for s,n in [(el,v),(el2,v2)] if s)))
+progress=sqlite3.connect((source.parent/'progress.sqlite').as_uri()+'?mode=ro',uri=True)
+fetch=progress.execute
+assert fetch("select value from metadata where key='base'").fetchone()[0]==data['hash']
+for t,i,lv,g,c,u,parent in fetch('select * from weapon'):
+    level=data['types'][t]['lines'][i]['levels'][lv-1]
+    level.update(g=json.loads(g),make=json.loads(c),cost=json.loads(u),prev=json.loads(parent))
+for p,i,g,m,partial in fetch('select * from armor'):
+    data['armor'][p][i].update(g=json.loads(g),make=json.loads(m),partial=bool(partial))
+data['upgrades']={i:json.loads(costs) for i,costs in fetch('select * from upgrades')}
+# One example source for each minimal gate. The companion DB keeps all.
+examples=defaultdict(dict)
+for i,k,s,g in fetch("select * from source where kind in ('reward','hunt','map','fish') order by rowid"):
+    for gate in json.loads(g):
+        examples[i].setdefault(gate,[k,int(s)])
+point_values={(t,i):n for t,i,n in fetch('select * from points')}
+for i,s,g in fetch("select material_id,source_id,gates from source where kind='points' order by rowid"):
+    for gate in json.loads(g):
+        examples[i].setdefault(gate,['points',int(s),point_values[i,int(s)]])
+data['materials']={i:[z,en,ja,json.loads(g),[examples[i].get(n) for n in json.loads(g)]] for i,z,en,ja,g in fetch('select * from material')}
+pre=defaultdict(list)
+for i,j in fetch('select quest_id,required_id from prerequisite'):pre[i].append(j)
+data['quests']={i:[en,ja or en,stars,pre[i],json.loads(hr)] for i,en,ja,stars,hr in fetch('select id,en,ja,stars,requirements from quest')}
+progress.close()
 db.close()
 dest=HERE/'src/catalog.json'
 dest.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')),'utf-8')

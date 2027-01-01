@@ -1,0 +1,26 @@
+{
+  "ios.db": {
+    "url": "https://raw.githubusercontent.com/JoeLago/MHGUDB-iOS/a91a02bc076883df671c2a4fff3ac53be7d710a8/MHGUDB/Assets/databases/mhgu.db",
+    "sha256": "4f1e1f64dffc66c0f088dffe4a4586559623483755c5eee8e58fce5ab9258be1"
+  },
+  "A/items.csv": {
+    "url": "https://raw.githubusercontent.com/AlexQFMM2/mhgu-xx-se/f3cbf7f6c41c01b020922fbb9569d2137572034f/data/cn/items.csv",
+    "sha256": "7cbe1a0312bf11c362aec6117dddf1e20b3fea05e30ca66cb3e0ce4a193498cb"
+  },
+  "E/quests.json": {
+    "url": "https://raw.githubusercontent.com/ArmoredRaven17/MHGU-LookUp/c8717077a93e8a6a8b540067b77ebaa3980692bc/public/data/quests.json",
+    "sha256": "f8db681a8930156c8ed60b368b2ffa07ae58056ec9a88d7b62b860dbe7878d74"
+  },
+  "E/combos.json": {
+    "url": "https://raw.githubusercontent.com/ArmoredRaven17/MHGU-LookUp/c8717077a93e8a6a8b540067b77ebaa3980692bc/public/data/combos.json",
+    "sha256": "baca8c1b0aaeb2422877411538c004ab710d81cc64076e9c6c2919219a930995"
+  },
+  "E/items.json": {
+    "url": "https://raw.githubusercontent.com/ArmoredRaven17/MHGU-LookUp/c8717077a93e8a6a8b540067b77ebaa3980692bc/public/data/items.json",
+    "sha256": "7236c9459e8ed1106ebd521b7963fdabb34eb33ee59fc2265e64f80d07fd7d5b"
+  },
+  "E/sources.json": {
+    "url": "https://raw.githubusercontent.com/ArmoredRaven17/MHGU-LookUp/c8717077a93e8a6a8b540067b77ebaa3980692bc/public/data/sources.json",
+    "sha256": "10dc1cb1bbfb7ff9c72b008944fe4c8fa276cf5c359223118bb9da9a027ddcaa"
+  }
+}

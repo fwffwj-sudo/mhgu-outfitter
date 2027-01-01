@@ -1,4 +1,4 @@
-import {armorLevel,unlocked,validStage,type Stage} from './progression.ts'
+import {armorLevel,reachable,unlocked,validStage,type Stage} from './progression.ts'
 import {tr} from './i18n.ts'
 import {blank,calculate,capacity,clone,parts,possible,slots,validate,validateCharm,type Armor,type Catalog,type Charm,type Fit,type Pair,type Part,type Step} from './engine.ts'
 
@@ -46,6 +46,7 @@ function measure(f:Fit,r:State,base:Fit):Hit{
 // Re-check in the UI as well as the worker. A stale library entry may never silently enter a fit.
 export function verifyHit(db:Catalog,q:Query,f:Fit){
  const b=q.base
+ if(b.weapon&&!reachable(db.types[b.type].lines[b.weapon.id].levels[b.weapon.level-1].g,q.stage))throw Error(tr('超出当前进度'))
  if(f.type!==b.type||f.sex!==b.sex||f.weapon?.id!==b.weapon?.id||f.weapon?.level!==b.weapon?.level)throw Error(tr('武器或性别与搜索条件不符'))
  if(!q.charms.some(c=>charmId(c)===charmId(f.charm)))throw Error(tr('护石不在本次选择范围内'))
  for(const p of parts){
@@ -693,6 +694,8 @@ function* solve(db:Catalog,q:Query,rank:Ranked,progress:Progress){
 export function createSearch(db:Catalog,query:Query){
  const q=clone(query)
  validate(db,q.base)
+ const {weapon,type}=q.base
+ if(weapon&&!reachable(db.types[type].lines[weapon.id].levels[weapon.level-1].g,q.stage))throw Error(tr('超出当前进度'))
  if(q.stage&&!validStage(q.stage))throw Error(tr('超出当前进度'))
  const targets=q.stage&&!q.goals.length?[]:goalsOf(db,q.goals)
  for(const [id,min] of Object.entries(q.minimum??{})){

@@ -45,12 +45,12 @@ export function toggleGoal(step:Step,byId:Map<number,Step>){
 }
 
 const key='mhgu-workshop.stage'
-export const progressFilter=reactive({enabled:false,hub:1,village:1})
+export const progressFilter=reactive({enabled:false,hub:1,village:1,partial:false})
 try{
  const stored=JSON.parse(localStorage.getItem(key)||'null')
  if(stored&&validStage(stored)&&typeof stored.enabled==='boolean')
-  Object.assign(progressFilter,{enabled:stored.enabled,hub:stored.hub,village:stored.village})
+  Object.assign(progressFilter,{enabled:stored.enabled,partial:stored.partial===true,hub:stored.hub,village:stored.village})
 }catch{}
 export const stage=computed<Stage|undefined>(()=>progressFilter.enabled?
- {hub:progressFilter.hub,village:progressFilter.village}:undefined)
+ {partial:progressFilter.partial,hub:progressFilter.hub,village:progressFilter.village}:undefined)
 watch(progressFilter,()=>{try{localStorage.setItem(key,JSON.stringify(progressFilter))}catch{}})

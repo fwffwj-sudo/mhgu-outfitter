@@ -1,6 +1,6 @@
-import type {Armor,Gate} from './engine.ts'
+import type {Armor,Gate,Weapon} from './engine.ts'
 
-export type Stage={hub:number;village:number}
+export type Stage={hub:number;village:number;partial?:boolean}
 export function validStage(s:Stage){
  return [s.hub,s.village].every(n=>Number.isInteger(n)&&n>=0)&&s.hub<=13&&s.village<=10
 }
@@ -10,17 +10,18 @@ export function unlocked([hub,village,both]:Gate,s?:Stage){
  const v=village!==null&&village>0&&s.village>=village
  return both===1?h&&v:both===0&&(h||v)
 }
-// Only use documented stage starts. Intermediate defense upgrades have
-// no material gates in M01. A later stage also needs all earlier stages.
+// Each code is an AND pair. Multiple pairs are alternate complete routes.
+export function reachable(gates:number[],s?:Stage){
+ return !s||gates.some(x=>(x&15)<=s.hub&&(x>>4)<=s.village)
+}
+export function weaponLevel(w:Weapon,s?:Stage){
+ // A high-tier direct forge can bypass inaccessible earlier levels.
+ for(let i=w.levels.length;i>0;i--)if(reachable(w.levels[i-1].g,s))return i
+ return 0
+}
 export function armorLevel(a:Armor,s?:Stage){
  if(!s)return a.defs.length
- if(a.uncertain||a.event)return 0
- let level=0
- for(const [lv,h,v,b] of a.stages){
-  if(!unlocked([h,v,b],s))break
-  // Black Face S has a conflicting village 5 / HR8 hint.
-  if(a.rare>=4&&a.rare<=7&&s.hub<4&&s.village<7)break
-  level=lv
- }
- return level
+ if(a.uncertain||a.event||(a.partial&&!s.partial))return 0
+ const index=a.g.findIndex(g=>!reachable(g,s))
+ return index<0?a.defs.length:index
 }
